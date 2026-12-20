@@ -1,0 +1,4997 @@
+@import "tailwindcss";
+@import "../design/tokens.css";
+
+/*
+ * Arabic, in IBM Plex Sans Arabic, the face the Arabic
+ * certificate's labels use. Declared here rather than through next/font, which loads every
+ * subset a family has and gives it an Arial fallback: either would take the Latin letters
+ * that are Geist's. These faces hold the Arabic letters and nothing else, so a browser
+ * fetches them only for a page that shows Arabic, an Arabic page or an English one showing
+ * an Arabic name, and every other character passes on to Geist.
+ */
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-500-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+/*
+ * Tailwind reads the design tokens and nothing else. Its default palette and type
+ * scale are cleared, so a colour or size that is not in design/tokens.css has no
+ * utility to reach for.
+ */
+@theme inline {
+  --color-*: initial;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--text);
+  --color-fg-dim: var(--text-dim);
+  --color-fg-faint: var(--text-faint);
+  --color-accent: var(--accent);
+  --color-accent-hi: var(--accent-hi);
+  --color-accent-ink: var(--accent-ink);
+  --color-live: var(--live);
+  --color-danger: var(--danger);
+  --color-diamond: var(--diamond);
+  --color-gold: var(--gold);
+  --color-silver: var(--silver);
+
+  --text-*: initial;
+  --text-xs: var(--fs-xs);
+  --text-sm: var(--fs-sm);
+  --text-md: var(--fs-md);
+  --text-lg: var(--fs-lg);
+  --text-xl: var(--fs-xl);
+  --text-2xl: var(--fs-2xl);
+  --text-3xl: var(--fs-3xl);
+
+  --radius-*: initial;
+  --radius-md: var(--radius);
+
+  --font-sans: var(--font-ui);
+  --spacing: var(--s-1);
+}
+
+@layer base {
+  body {
+    /* Tabular numerals enforced globally, so times never reflow. */
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/*
+ * Arabic. It joins, so it is never letter-spaced: the tracking the
+ * Latin headings take would break its letters apart, so it goes, whatever else asks for it.
+ */
+:lang(ar) {
+  letter-spacing: 0 !important;
+}
+
+/*
+ * Chinese and Japanese: the device's own fonts, nothing
+ * downloaded for them. Geist keeps the Latin letters, the digits and the notation, as on an
+ * Arabic page, and the device draws the rest in the forms of the page's language, which the
+ * page names (`zh-Hans`, `ja`). Never letter-spaced, since the Latin headings' tight tracking
+ * would crowd characters drawn square; headings a little looser; lines broken by the strict
+ * rules, and Japanese headings at the boundaries of its phrases where the browser can.
+ */
+:lang(zh) {
+  --font-ui: var(--font-geist, "Geist"), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", system-ui, sans-serif;
+}
+
+:lang(ja) {
+  --font-ui: var(--font-geist, "Geist"), "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, "Noto Sans CJK JP", "Source Han Sans JP", system-ui, sans-serif;
+}
+
+:is(:lang(zh), :lang(ja)) {
+  letter-spacing: 0 !important;
+  line-break: strict;
+}
+
+:is(:lang(zh), :lang(ja)) :is(h1, h2, h3) {
+  line-height: 1.3;
+}
+
+:lang(ja) {
+  word-break: auto-phrase;
+}
+
+/* A heading broken only between its words, which it marks itself (components/phrased.tsx). */
+.phrased {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * An Arabic page mirrors, and the icons that point along the line mirror with it: forward
+ * is to the left. The `scale` property flips them apart from `transform`, so an arrow's
+ * nudge on hover moves the way it points.
+ */
+[dir="rtl"] :is(.lucide-arrow-right, .lucide-arrow-left, .lucide-arrow-up-right, .lucide-chevron-right, .lucide-chevron-left, .lucide-trending-up) {
+  scale: -1 1;
+}
+
+/*
+ * Figures in an Arabic line read as they are written: the notation, times, prices
+ * and `:45` keep their own order, left to right, since they hold no letter to say
+ * otherwise, while a figure set among Arabic words still reads from the right. The small
+ * grid's `:00` to `:45` are children of the element named tabular, and the property is not
+ * inherited, so they are named here too. A line of figures read left to right would
+ * otherwise also align to the left, so it aligns to the right, as the page does; in the
+ * base layer, so any element's own alignment still wins.
+ */
+@layer base {
+  [dir="rtl"] :is(.tabular, time, .minute-label, .mini-grid__ticks > *) {
+    unicode-bidi: plaintext;
+    text-align: right;
+  }
+}
+
+/*
+ * Arabic letters reach further above and below the line than Latin ones, so Arabic headings
+ * are set looser than the Latin ones' tight leading, which would clip them.
+ */
+:lang(ar) :is(h1, h2, h3) {
+  line-height: 1.35;
+}
+
+@layer components {
+  /*
+   * The header: stays on screen, translucent over what scrolls beneath, a hairline
+   * below. The wordmark sits beside a small raised mark.
+   */
+  .site-header {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 40;
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--bg) 72%, transparent);
+    backdrop-filter: saturate(140%) blur(14px);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    flex-shrink: 0;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  /* The other pages on a row of their own below the header, on a phone and a tablet. It scrolls away with the page. */
+  .subnav {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .subnav ul {
+    display: flex;
+    gap: var(--s-1);
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: var(--s-2) var(--s-3);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .subnav ul::-webkit-scrollbar {
+    display: none;
+  }
+
+  .subnav .nav-link {
+    height: 2.25rem;
+    flex-shrink: 0;
+  }
+
+  @media (min-width: 40rem) {
+    .subnav ul {
+      padding-inline: var(--s-4);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .subnav {
+      display: none;
+    }
+  }
+
+  .brand__mark {
+    display: grid;
+    place-items: center;
+    width: 1.625rem;
+    height: 1.625rem;
+    border-radius: 7px;
+    color: var(--accent-text);
+    background: linear-gradient(180deg, var(--line-strong), var(--surface-2));
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--sheen) 8%, transparent), 0 0 0 1px var(--line);
+  }
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.4375rem;
+    height: 2rem;
+    padding-inline: 0.625rem;
+    border-radius: 7px;
+    font-size: var(--fs-sm);
+    color: var(--text-dim);
+    transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+  }
+
+  .nav-link[aria-current="page"] {
+    color: var(--text);
+  }
+
+  @media (hover: hover) {
+    .nav-link:hover {
+      color: var(--text);
+      background: var(--surface-2);
+    }
+  }
+
+  /*
+   * The one primary action on a page: the accent, lifted slightly, its arrow nudging
+   * forward on hover. Inert until M3 wherever it claims.
+   */
+  .btn-primary {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.4375rem;
+    height: 2rem;
+    padding-inline: 0.75rem;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--sheen) 35%, transparent),
+      0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent),
+      0 6px 18px -6px color-mix(in srgb, var(--accent) 55%, transparent);
+    transition: transform var(--dur-fast) var(--ease), filter var(--dur-fast) var(--ease);
+  }
+
+  .btn-primary svg {
+    transition: transform var(--dur-fast) var(--ease);
+  }
+
+  .btn-primary:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--sheen) 20%, transparent);
+  }
+
+  @media (hover: hover) {
+    .btn-primary:enabled:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:enabled:hover svg {
+      transform: translateX(2px);
+    }
+  }
+
+  /* On the narrowest phones (320 pixels) the header's spacing tightens to keep one row. */
+  @media (max-width: 22.5rem) {
+    .site-header .nav-link {
+      padding-inline: 0.375rem;
+    }
+
+    .site-header .btn-primary {
+      padding-inline: 0.625rem;
+    }
+  }
+
+  .brand:focus-visible,
+  .nav-link:focus-visible,
+  .btn-primary:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+
+  /* The neutral actions beside the primary one: a secondary button, and a square icon button. */
+  .btn-secondary {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.4375rem;
+    height: 2rem;
+    padding-inline: 0.75rem;
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    white-space: nowrap;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    transition: background-color var(--dur-fast) var(--ease);
+  }
+
+  .btn-secondary svg {
+    transition: transform var(--dur-fast) var(--ease);
+  }
+
+  .icon-button {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text-dim);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    transition: color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+  }
+
+  .icon-button:disabled,
+  .icon-button[data-disabled] {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+
+  @media (hover: hover) {
+    .btn-secondary:hover {
+      background: color-mix(in srgb, var(--text) 6%, var(--surface-2));
+    }
+
+    .btn-secondary:hover svg {
+      transform: translateX(2px);
+    }
+
+    .icon-button:enabled:hover,
+    a.icon-button:hover {
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 25%, var(--line-strong));
+    }
+  }
+
+  .btn-secondary:focus-visible,
+  .icon-button:focus-visible,
+  .strip-day:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+
+  /* A keyboard key, as the command bar's hints and shortcut write it. */
+  kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding-inline: 0.3125rem;
+    border-radius: 4px;
+    background: var(--surface-2);
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    white-space: nowrap;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+
+  /*
+   * The command bar's trigger in the header, which looks like the field it opens, and
+   * the date picker's in the grid card's bar, which looks like a date field.
+   * On a phone the header's is its icon alone.
+   */
+  .command-trigger,
+  .grid-find {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    height: 2rem;
+    padding-inline: 0.625rem 0.375rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text-faint);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    transition: color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+  }
+
+  .command-trigger {
+    justify-content: center;
+    width: 2rem;
+    padding-inline: 0;
+  }
+
+  .command-trigger span,
+  .command-trigger kbd {
+    display: none;
+  }
+
+  .grid-find {
+    padding-inline: 0.625rem 0.5rem;
+    background: var(--bg);
+  }
+
+  .grid-find[aria-expanded="true"] {
+    color: var(--text-dim);
+  }
+
+  .grid-find span {
+    min-width: 7.5rem;
+    text-align: start;
+  }
+
+  @media (min-width: 40rem) {
+    .command-trigger {
+      justify-content: flex-start;
+      width: auto;
+      padding-inline: 0.625rem 0.375rem;
+    }
+
+    .command-trigger span {
+      display: inline;
+      min-width: 6.5rem;
+      text-align: start;
+    }
+
+    .command-trigger kbd {
+      display: inline-grid;
+    }
+  }
+
+  @media (hover: hover) {
+    .command-trigger:hover,
+    .grid-find:hover {
+      color: var(--text-dim);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 25%, var(--line-strong));
+    }
+  }
+
+  .command-trigger:focus-visible,
+  .grid-find:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+
+  /*
+   * The command bar: a panel over a dimmed, blurred page, a field, the results each with its
+   * icon, and a foot of keyboard hints. It grows in as the popover does.
+   */
+  .command-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-inline: var(--s-4);
+    padding-block: max(12vh, calc(env(safe-area-inset-top, 0px) + var(--s-6))) var(--s-4);
+    background: color-mix(in srgb, var(--bg) 55%, transparent);
+    backdrop-filter: blur(4px);
+    animation: backdrop-in 140ms var(--ease-out) both;
+  }
+
+  .command {
+    display: flex;
+    flex-direction: column;
+    width: min(35rem, 100%);
+    max-height: 100%;
+    overflow: hidden;
+    border-radius: 0.875rem;
+    background: color-mix(in srgb, var(--surface-2) 96%, transparent);
+    box-shadow:
+      inset 0 0 0 1px var(--line-strong),
+      inset 0 1px 0 color-mix(in srgb, var(--sheen) 5%, transparent),
+      0 40px 80px -20px var(--shadow);
+    transform-origin: 50% 0;
+    animation: popover-in 180ms var(--ease-out) both;
+  }
+
+  .command__field {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--s-3);
+    height: 3.25rem;
+    padding-inline: 0.875rem;
+    color: var(--text-faint);
+    box-shadow: inset 0 -1px 0 var(--line);
+  }
+
+  .command__field input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    background: transparent;
+    color: var(--text);
+    font-size: 0.9375rem;
+    outline: none;
+  }
+
+  .command__field input::placeholder {
+    color: var(--text-faint);
+  }
+
+  .command__list {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.375rem;
+  }
+
+  .command__item {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.5rem;
+    padding: var(--s-2) 0.625rem;
+    border-radius: var(--radius);
+    color: var(--text-dim);
+    font-size: var(--fs-sm);
+    cursor: pointer;
+  }
+
+  .command__item svg {
+    flex-shrink: 0;
+    color: var(--text-faint);
+  }
+
+  .command__item[aria-selected="true"] {
+    background: color-mix(in srgb, var(--text) 6%, transparent);
+    color: var(--text);
+  }
+
+  .command__item[aria-selected="true"] svg {
+    color: var(--accent-text);
+  }
+
+  .command__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .command__detail {
+    margin-inline-start: auto;
+    padding-inline-start: var(--s-3);
+    color: var(--text-faint);
+    font-size: var(--fs-xs);
+    white-space: nowrap;
+  }
+
+  /* Narrower than a tablet, the date goes under the name, so a country is never cut short. */
+  @media (max-width: 39.99rem) {
+    .command__item {
+      flex-wrap: wrap;
+      row-gap: 0.125rem;
+    }
+
+    .command__label {
+      flex: 1;
+      white-space: normal;
+    }
+
+    .command__detail {
+      flex-basis: 100%;
+      margin-inline-start: calc(1rem + 0.625rem);
+      padding-inline-start: 0;
+    }
+  }
+
+  .command__empty {
+    padding: var(--s-4) 0.625rem;
+    color: var(--text-dim);
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+  }
+
+  .command__foot {
+    display: flex;
+    flex-shrink: 0;
+    gap: var(--s-4);
+    padding: var(--s-2) 0.875rem;
+    color: var(--text-faint);
+    font-size: var(--fs-xs);
+    box-shadow: inset 0 1px 0 var(--line);
+  }
+
+  .command__foot span {
+    display: flex;
+    align-items: center;
+    gap: var(--s-1);
+  }
+
+  /* On a phone the hints and the shortcut give way: there are no keys to hint at. */
+  @media (hover: none) {
+    .command__foot,
+    .command-trigger kbd {
+      display: none;
+    }
+  }
+
+  /* The day header: the date with its chips, the day's facts as stats, the day steps. */
+  .day-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--s-4) var(--s-6);
+    min-height: 5.5rem;
+  }
+
+  .day-head__main {
+    display: flex;
+    flex: 1 1 20rem;
+    flex-direction: column;
+    gap: var(--s-3);
+  }
+
+  .day-head__title {
+    font-size: clamp(1.875rem, 4.6vw, 2.75rem);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .day-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 1.5rem;
+    padding-inline: 0.5625rem;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text-dim);
+    font-size: var(--fs-xs);
+    white-space: nowrap;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .chip img {
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--line-strong);
+  }
+
+  .chip--accent {
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    color: var(--accent-text);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+
+  .day-stats {
+    display: flex;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .day-stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+    min-width: 9.5rem;
+    padding: var(--s-3) var(--s-4);
+  }
+
+  .day-stat + .day-stat {
+    box-shadow: inset 1px 0 0 var(--line);
+  }
+
+  .day-stat__label {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--text-faint);
+    font-size: var(--fs-xs);
+  }
+
+  .day-stat__value {
+    font-size: 0.9375rem;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .day-stat__value small {
+    margin-inline-start: var(--s-1);
+    color: var(--text-faint);
+    font-size: var(--fs-xs);
+  }
+
+  .day-head__steps {
+    display: flex;
+    gap: var(--s-2);
+  }
+
+  @media (max-width: 40rem) {
+    .day-stats {
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .day-stat + .day-stat {
+      box-shadow: inset 0 1px 0 var(--line);
+    }
+
+    /* The label and its figure on one row, so the three together take half the height and the grid starts sooner. */
+    .day-stat {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-3);
+      padding-block: var(--s-2);
+    }
+  }
+
+  /*
+   * The date navigator: month steps, the month picker, and the day strip. The strip slides
+   * under the wheel, a drag or a swipe (components/day/use-sliding-strip.ts); its edges
+   * fade where more days lie beyond them. Heat is a bar under each day (lib/day/heat.ts).
+   */
+  .date-nav {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+  }
+
+  /* While the month picker is open, the navigator lies over the day beneath it. */
+  .date-nav:has(.calendar-picker__panel) {
+    z-index: 30;
+  }
+
+  .date-nav__bar {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+  }
+
+  .date-nav__month {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-2);
+    min-width: 10rem;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+  }
+
+  /*
+   * The calendar picker, in two places. Above the strip the month's name opens the
+   * twelve months of a year, hanging from the navigator's left edge so a phone has room for
+   * it; in the grid card's bar it opens the days of the month on show, hanging from its
+   * trigger's right edge. A year opens every year in the range. What is on show is lit in
+   * gold, and the visitor's own day, month or year has the dot the strip gives their today.
+   */
+  .calendar-picker[data-align="end"] {
+    position: relative;
+    margin-inline-start: auto;
+  }
+
+  .calendar-picker__month {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-2);
+    min-width: 10rem;
+    height: 2rem;
+    padding-inline: 0.625rem;
+    border-radius: var(--radius);
+    color: var(--text);
+    transition: background-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+  }
+
+  .calendar-picker__month > svg {
+    color: var(--text-faint);
+  }
+
+  /*
+   * On a phone the month's steps and Today share one row, and "September 2026" is the
+   * longest name they must hold: the calendar mark gives way, since the arrow beside the
+   * name already says it opens.
+   */
+  @media (max-width: 29.99rem) {
+    .calendar-picker__month {
+      min-width: 8.5rem;
+      gap: 6px;
+      padding-inline: 0.375rem;
+    }
+
+    .calendar-picker__month > svg:first-child {
+      display: none;
+    }
+  }
+
+  .calendar-picker__chevron {
+    transition: rotate var(--dur-fast) var(--ease);
+  }
+
+  .calendar-picker__month[aria-expanded="true"] {
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  [aria-expanded="true"] > .calendar-picker__chevron {
+    rotate: 180deg;
+  }
+
+  .calendar-picker__panel {
+    position: absolute;
+    top: calc(100% + var(--s-2));
+    inset-inline-start: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    width: min(17.5rem, 100%);
+    padding: var(--s-2);
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--line-strong), 0 20px 40px -12px var(--shadow);
+    font-weight: 400;
+    transform-origin: 20% 0;
+    animation: popover-in 160ms var(--ease-out) both;
+    /* Brought into view clear of the sticky header, and not flush with the screen's foot. */
+    scroll-margin-block: calc(3.5rem + var(--s-3)) var(--s-4);
+  }
+
+  .calendar-picker[data-align="end"] .calendar-picker__panel {
+    inset-inline-end: 0;
+    inset-inline-start: auto;
+    width: 17.5rem;
+    max-width: calc(100vw - 2 * var(--s-4));
+    transform-origin: 80% 0;
+  }
+
+  .calendar-picker__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
+    min-height: 2rem;
+  }
+
+  .calendar-picker__title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 2rem;
+    padding-inline: 0.75rem;
+    border-radius: var(--radius);
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .calendar-picker__title svg {
+    color: var(--text-faint);
+  }
+
+  .calendar-picker__caption {
+    flex: 1;
+    color: var(--text-dim);
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+
+  .calendar-picker__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  /* Seventy-eight years scroll inside the panel, never the page behind it. */
+  .calendar-picker__grid--years {
+    position: relative;
+    max-height: 13.25rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .calendar-picker__weekdays,
+  .calendar-picker__grid--days {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  .calendar-picker__weekdays {
+    display: grid;
+    color: var(--text-faint);
+    font-size: 0.6875rem;
+    text-align: center;
+  }
+
+  .calendar-picker__cell {
+    position: relative;
+    height: 2.25rem;
+    border-radius: var(--radius);
+    color: var(--text-dim);
+    font-size: var(--fs-sm);
+    transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+
+  .calendar-picker__grid--days .calendar-picker__cell {
+    height: 2rem;
+    font-size: 0.8125rem;
+  }
+
+  .calendar-picker__cell:disabled {
+    color: var(--text-faint);
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .calendar-picker__cell[aria-current] {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent-text);
+    font-weight: 500;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+
+  .calendar-picker__cell[data-today]::after {
+    content: "";
+    position: absolute;
+    top: 0.3125rem;
+    inset-inline-end: 0.3125rem;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--live);
+  }
+
+  @media (hover: hover) {
+    .calendar-picker__month:hover,
+    .calendar-picker__title:hover,
+    .calendar-picker__cell:not(:disabled, [aria-current]):hover {
+      background: color-mix(in srgb, var(--text) 6%, transparent);
+      color: var(--text);
+    }
+  }
+
+  .calendar-picker__month:focus-visible,
+  .calendar-picker__title:focus-visible,
+  .calendar-picker__cell:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+
+  .calendar-picker__grid--years .calendar-picker__cell:focus-visible {
+    outline-offset: -2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .calendar-picker__panel {
+      animation: none;
+    }
+
+    .calendar-picker__chevron {
+      transition: none;
+    }
+  }
+
+  .date-nav__strip {
+    --fade-start: 0px;
+    --fade-end: 0px;
+    display: flex;
+    gap: 0.1875rem;
+    overflow-x: auto;
+    padding: var(--s-1);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+    cursor: grab;
+    user-select: none;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, black var(--fade-start), black calc(100% - var(--fade-end)), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, black var(--fade-start), black calc(100% - var(--fade-end)), transparent 100%);
+  }
+
+  .date-nav__strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .date-nav__strip[data-dragging] {
+    cursor: grabbing;
+  }
+
+  .date-nav__strip[data-dragging] .strip-day {
+    pointer-events: none;
+  }
+
+  .date-nav__strip > li {
+    flex: 0 0 2.875rem;
+  }
+
+  .strip-day {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.125rem;
+    padding-block: 0.3125rem 0.4375rem;
+    border-radius: var(--radius);
+    color: var(--text-dim);
+    -webkit-user-drag: none;
+    transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+
+  .strip-day__weekday {
+    color: var(--text-faint);
+    font-size: 0.625rem;
+  }
+
+  .strip-day__number {
+    font-size: 0.8125rem;
+  }
+
+  .strip-day__heat {
+    width: 0.875rem;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--line);
+  }
+
+  .strip-day[data-heat="1"] .strip-day__heat {
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+
+  .strip-day[data-heat="2"] .strip-day__heat {
+    background: color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+
+  .strip-day[data-heat="3"] .strip-day__heat {
+    background: color-mix(in srgb, var(--accent) 80%, transparent);
+  }
+
+  .strip-day[data-heat="4"] .strip-day__heat {
+    background: var(--accent);
+    box-shadow: var(--glow-gold);
+  }
+
+  .strip-day[aria-current="date"] {
+    background: var(--surface-2);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+
+  .strip-day[data-today]::after {
+    content: "";
+    position: absolute;
+    top: 0.3125rem;
+    inset-inline-end: 0.3125rem;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--live);
+  }
+
+  @media (hover: hover) {
+    .strip-day:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+  }
+
+  /*
+   * The grid card: a bar with the title, the key to the cells, and the search, above the
+   * day grid. Narrow screens: 12 columns of touch-sized cells,
+   * five rows per hour, the hour label sticking beside its rows below the sticky header.
+   * Wide screens: one row of 60 desktop cells per hour. Cells change only with their state
+   * or under the pointer, never idly.
+   */
+  .grid-card {
+    --cell-bg: color-mix(in srgb, var(--text) 6%, var(--bg));
+    --cell-pending-fill: color-mix(in srgb, var(--accent) 10%, transparent);
+    --cell-pending-ring: var(--pending-ring);
+    border-radius: 0.875rem;
+    background: linear-gradient(180deg, var(--surface), var(--bg));
+    box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 color-mix(in srgb, var(--sheen) 3%, transparent);
+  }
+
+  .grid-card__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3) var(--s-4);
+    min-height: 3.5rem;
+    padding: var(--s-3) var(--s-4);
+    box-shadow: inset 0 -1px 0 var(--line);
+  }
+
+  .grid-card__title {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+  }
+
+  .grid-card__title svg {
+    color: var(--text-faint);
+  }
+
+  .grid-card__body {
+    padding: var(--s-4);
+    container-type: inline-size;
+  }
+
+  /*
+   * On a phone the card reaches the edges of the screen, so twelve touch-sized columns
+   * fit from about 356 pixels wide and the hour labels still stick as the page scrolls.
+   * Narrower than the grid, and only then, the grid swipes sideways in its own scroller,
+   * its hour labels held at the left edge (scroll, never shrink cells).
+   */
+  @media (max-width: 63.99rem) {
+    .grid-card {
+      margin-inline: calc(-1 * var(--s-4));
+      border-radius: 0;
+      box-shadow: inset 0 1px 0 var(--line), inset 0 -1px 0 var(--line);
+    }
+
+    .grid-card__body {
+      padding: var(--s-3);
+    }
+  }
+
+  @container (max-width: 20.75rem) {
+    .grid-scroll {
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      padding-block-end: var(--s-2);
+    }
+
+    .grid-scroll .day-grid__label {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--bg);
+    }
+  }
+
+  .grid-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    color: var(--text-faint);
+    font-size: var(--fs-xs);
+  }
+
+  .grid-legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .grid-legend__swatch {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 2px;
+    background: var(--cell-bg);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+
+  .grid-legend__swatch[data-status="claimed"] {
+    background: var(--cell-claimed);
+    box-shadow: inset 0 0 0 1px var(--cell-claimed-edge);
+  }
+
+  .grid-legend__swatch[data-status="pending"] {
+    background: var(--cell-pending-fill);
+    box-shadow: inset 0 0 0 1.5px var(--cell-pending-ring);
+  }
+
+  .day-grid {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cell-gap);
+  }
+
+  .day-grid__ticks {
+    display: none;
+  }
+
+  .day-grid__hour {
+    display: flex;
+    gap: var(--s-2);
+  }
+
+  .day-grid__label {
+    position: sticky;
+    top: calc(3.5rem + env(safe-area-inset-top, 0px) + var(--s-2));
+    align-self: flex-start;
+    width: 2ch;
+    color: var(--text-faint);
+    font-size: var(--fs-xs);
+    line-height: var(--cell-touch);
+  }
+
+  /* On a phone the twelve columns share the width, never narrower than a touch target. */
+  .day-grid__cells {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(12, minmax(var(--cell-touch), 1fr));
+    gap: var(--cell-gap);
+  }
+
+  .cell {
+    aspect-ratio: 1;
+    border-radius: 4px;
+    background: var(--cell-bg);
+    transition: transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease), box-shadow var(--dur) var(--ease);
+  }
+
+  /* On the light ground a claimed cell is a deeper amber with a fine edge. */
+  .cell[data-status="claimed"] {
+    background: var(--cell-claimed);
+    box-shadow: inset 0 0 0 1px var(--cell-claimed-edge);
+  }
+
+  /* Being claimed: a checkout holds it, unpaid. A still ring, never the claimed fill. */
+  .cell[data-status="pending"] {
+    background: var(--cell-pending-fill);
+    box-shadow: inset 0 0 0 1.5px var(--cell-pending-ring);
+  }
+
+  @media (hover: hover) {
+    .cell:hover {
+      position: relative;
+      z-index: 2;
+      transform: scale(1.35);
+      background: color-mix(in srgb, var(--text) 16%, var(--bg));
+      box-shadow: 0 0 0 1px var(--line-strong);
+    }
+
+    .cell[data-status="claimed"]:hover {
+      background: var(--accent-hi);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 60%, transparent), 0 0 14px color-mix(in srgb, var(--accent) 80%, transparent);
+    }
+
+    .cell[data-status="pending"]:hover {
+      background: color-mix(in srgb, var(--accent) 22%, transparent);
+      box-shadow: inset 0 0 0 1.5px var(--cell-pending-ring);
+    }
+  }
+
+  /* The minute the popover speaks for. */
+  .cell[data-status][data-active],
+  .cell[data-active] {
+    position: relative;
+    z-index: 3;
+    box-shadow: 0 0 0 2px var(--text);
+  }
+
+  .cell[data-status="pending"][data-active] {
+    box-shadow: inset 0 0 0 1.5px var(--cell-pending-ring), 0 0 0 2px var(--text);
+  }
+
+  /*
+   * The minute popover: compact, above the cell unless the cell is near the top, growing
+   * from the cell it speaks for.
+   */
+  .minute-popover {
+    position: absolute;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    width: 17rem;
+    padding: var(--s-3);
+    border-radius: var(--radius-lg);
+    background: color-mix(in srgb, var(--surface-2) 94%, transparent);
+    font-size: var(--fs-sm);
+    box-shadow:
+      inset 0 0 0 1px var(--line-strong),
+      inset 0 1px 0 color-mix(in srgb, var(--sheen) 5%, transparent),
+      0 24px 48px -12px var(--shadow);
+    backdrop-filter: blur(12px);
+    translate: -50% calc(-100% - var(--s-3));
+    transform-origin: 50% 100%;
+    animation: popover-in 170ms var(--ease-out) both;
+  }
+
+  .minute-popover[data-placement="below"] {
+    translate: -50% var(--s-3);
+    transform-origin: 50% 0;
+  }
+
+  /*
+   * An invisible bridge over the gap between the popover and its cell. Crossing it
+   * counts as being over the popover, not over the cells of the next row.
+   */
+  .minute-popover::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    height: var(--s-3);
+  }
+
+  .minute-popover[data-placement="below"]::before {
+    top: auto;
+    bottom: 100%;
+  }
+
+  /*
+   * The date's default occasion, quietly at the head of the popover:
+   * its certificate emblem as a small coin, and its name. The grid itself never changes.
+   */
+  .minute-popover__occasion {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin-bottom: var(--s-2);
+    color: var(--text-dim);
+    font-size: var(--fs-xs);
+  }
+
+  .minute-popover__occasion img {
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--line-strong);
+  }
+
+  .minute-popover__notation {
+    margin-bottom: var(--s-2);
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  .minute-popover__rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4375rem;
+    margin-bottom: var(--s-3);
+    color: var(--text-dim);
+  }
+
+  .minute-popover__rows li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--s-2);
+  }
+
+  .minute-popover__rows svg {
+    flex-shrink: 0;
+    color: var(--text-faint);
+  }
+
+  .minute-popover__rows b {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .minute-popover__actions {
+    display: flex;
+    gap: var(--s-2);
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    border-radius: 50%;
+  }
+
+  .status-dot[data-status="available"] {
+    background: var(--available);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--available) 15%, transparent);
+  }
+
+  .status-dot[data-status="claimed"] {
+    background: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
+  }
+
+  .status-dot[data-status="pending"] {
+    box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+
+  /* A short notice at the foot of the screen, such as "Link copied". */
+  .notice {
+    position: fixed;
+    bottom: calc(var(--s-6) + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    z-index: 60;
+    translate: -50% 0;
+    pointer-events: none;
+  }
+
+  .notice__body {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    padding: var(--s-2) 0.875rem;
+    border-radius: 0.625rem;
+    background: var(--surface-2);
+    font-size: var(--fs-sm);
+    white-space: nowrap;
+    box-shadow: inset 0 0 0 1px var(--line-strong), 0 16px 32px -10px var(--shadow);
+    animation: notice-in 220ms var(--ease-out) both;
+  }
+
+  .notice__body svg {
+    color: var(--available);
+  }
+
+  .notice__body[data-failed] svg {
+    color: var(--danger);
+  }
+
+  /*
+   * The home page, as the approved prototype drew it. The
+   * hero: the present minute, the headline, the finder and its facts beside the chosen
+   * minute's grid card, over a faint ruled ground and a glow of the accent. Then bands, a
+   * hairline apart. The accent stays with claimed minutes, the primary action and prices.
+   */
+  .home {
+    overflow-x: clip;
+  }
+
+  .hero {
+    position: relative;
+    padding-block: var(--s-12) var(--s-16);
+  }
+
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset-block: -20% auto;
+    inset-inline: 35% -10%;
+    height: 45rem;
+    pointer-events: none;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%);
+    filter: blur(20px);
+  }
+
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 70% 60% at 30% 20%, black, transparent 75%);
+    opacity: 0.35;
+  }
+
+  .hero__inner,
+  .band__inner {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: var(--s-4);
+  }
+
+  .hero__inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-12);
+    align-items: center;
+  }
+
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--live);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--live) 20%, transparent);
+  }
+
+  .now-pill {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px var(--s-2);
+    max-width: 100%;
+    padding-block: 5px;
+    padding-inline: 10px 12px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 80%, transparent);
+    color: var(--text-dim);
+    font-size: var(--fs-xs);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+
+  .now-pill__notation {
+    min-width: 24ch;
+    color: var(--text);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .hero__title {
+    margin-top: var(--s-6);
+    font-size: clamp(2.6rem, 6.4vw, 4.4rem);
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+    background: linear-gradient(180deg, var(--text) 30%, color-mix(in srgb, var(--text) 62%, var(--bg)));
+    background-clip: text;
+    color: transparent;
+  }
+
+  .hero__lede {
+    max-width: 34em;
+    margin-top: 1.25rem;
+    color: var(--text-dim);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* The finder: a date, a typed time, and the way to the minute's page. */
+  .finder {
+    margin-top: var(--s-8);
+    padding: 0.875rem;
+    border-radius: 0.875rem;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    box-shadow:
+      inset 0 0 0 1px var(--line-strong),
+      inset 0 1px 0 color-mix(in srgb, var(--sheen) 5%, transparent),
+      0 20px 50px -30px var(--shadow);
+    scroll-margin-top: calc(3.5rem + env(safe-area-inset-top, 0px) + var(--s-6));
+  }
+
+  .finder__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-3);
+    margin: 0 2px var(--s-3);
+  }
+
+  .finder__title {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+  }
+
+  .finder__title svg {
+    color: var(--text-faint);
+  }
+
+  .finder__now {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--live);
+    font-size: var(--fs-xs);
+  }
+
+  .finder__fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-2);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .field__label {
+    padding-inline-start: 2px;
+    color: var(--text-faint);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .field__input {
+    width: 100%;
+    height: 2.5rem;
+    padding-inline: var(--s-3);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    transition: box-shadow var(--dur-fast) var(--ease);
+  }
+
+  .field__input::placeholder {
+    color: var(--text-faint);
+  }
+
+  .field__input:focus {
+    outline: none;
+    box-shadow: inset 0 0 0 1px var(--accent-text), 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+
+  .field__input[aria-invalid="true"] {
+    box-shadow: inset 0 0 0 1px var(--danger);
+  }
+
+  .finder__go {
+    grid-column: 1 / -1;
+    justify-content: center;
+    height: 2.5rem;
+    align-self: end;
+  }
+
+  @media (min-width: 30rem) {
+    .finder__fields {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) auto;
+    }
+
+    .finder__go {
+      grid-column: auto;
+    }
+  }
+
+  .finder__unknown {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    width: fit-content;
+    margin: var(--s-3) 2px 0;
+    color: var(--text-dim);
+    font-size: var(--fs-sm);
+    cursor: pointer;
+  }
+
+  .finder__unknown input {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--accent);
+  }
+
+  .finder__error {
+    margin: var(--s-2) 2px 0;
+    color: var(--danger);
+    font-size: var(--fs-sm);
+  }
+
+  .link-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-dim);
+    font-size: var(--fs-sm);
+    transition: color var(--dur-fast) var(--ease);
+  }
+
+  .link-arrow svg {
+    transition: transform var(--dur-fast) var(--ease);
+  }
+
+  .finder__browse {
+    display: flex;
+    width: fit-content;
+    margin: var(--s-3) 2px 0;
+  }
+
+  .finder__photo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-1) var(--s-3);
+    margin: var(--s-3) 2px 0;
+  }
+
+  .finder__photo label {
+    cursor: pointer;
+  }
+
+  .finder__photo label:has(input:focus-visible) {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+
+  @media (pointer: coarse) {
+    .link-arrow {
+      min-height: 2.75rem;
+    }
+  }
+
+  .hero__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px var(--s-4);
+    margin-top: var(--s-6);
+    color: var(--text-faint);
+    font-size: 0.8125rem;
+  }
+
+  .hero__facts li {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .hero__facts svg {
+    color: var(--text-dim);
+  }
+
+  /*
+   * The hero's grid card: the grid page's card, raised, keeping its edges on a phone where
+   * the grid page's reaches the screen's. Its 60 columns are a picture of the day, not a
+   * place to tap, so they shrink with the card.
+   */
+  .grid-card--hero,
+  .grid-card--raised {
+    background: var(--surface);
+    box-shadow:
+      inset 0 0 0 1px var(--line-strong),
+      0 40px 80px -40px var(--shadow),
+      0 0 80px -30px color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+
+  @media (max-width: 63.99rem) {
+    .grid-card.grid-card--hero,
+    .grid-card.grid-card--raised {
+      margin-inline: 0;
+      border-radius: 0.875rem;
+      box-shadow:
+        inset 0 0 0 1px var(--line-strong),
+        0 0 80px -30px color-mix(in srgb, var(--accent) 25%, transparent);
+    }
+  }
+
+  .grid-card__date {
+    color: var(--text-dim);
+    font-weight: 400;
+  }
+
+  .mini-grid {
+    position: relative;
+  }
+
+  .mini-grid__ticks {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin-bottom: 6px;
+    color: var(--text-faint);
+    font-size: 0.625rem;
+  }
+
+  .mini-grid__cells {
+    display: grid;
+    grid-template-columns: repeat(60, minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  .mini-cell {
+    aspect-ratio: 1;
+    border-radius: 1.5px;
+    background: var(--cell-bg);
+    transition: background-color var(--dur) var(--ease-out);
+  }
+
+  .mini-cell[data-status="claimed"] {
+    background: var(--cell-claimed);
+    box-shadow: inset 0 0 0 1px var(--cell-claimed-edge);
+  }
+
+  .mini-cell[data-status="pending"] {
+    background: var(--cell-pending-fill);
+    box-shadow: inset 0 0 0 1px var(--cell-pending-ring);
+  }
+
+  .mini-cell[data-now]:not([data-active]) {
+    background: var(--live);
+  }
+
+  .mini-cell[data-active] {
+    position: relative;
+    z-index: 2;
+    background: var(--text);
+    box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--text);
+    transform: scale(1.35);
+  }
+
+  .mini-cell[data-active][data-status="claimed"] {
+    background: var(--cell-claimed);
+    box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--accent-text);
+  }
+
+  .mini-grid__edge {
+    display: flex;
+    justify-content: space-between;
+    margin-top: var(--s-2);
+    color: var(--text-faint);
+    font-size: 0.625rem;
+  }
+
+  @media (max-width: 30rem) {
+    .mini-grid__cells {
+      gap: 1px;
+    }
+  }
+
+  /* Wider than the grid page's, so both its buttons fit side by side. */
+  .grid-card--hero .minute-popover:not(.minute-popover--static) {
+    width: 19.5rem;
+  }
+
+  /* On a narrow card the popover sits under the grid, not over it. */
+  .minute-popover--static {
+    position: static;
+    width: auto;
+    margin-top: var(--s-4);
+    translate: none;
+    backdrop-filter: none;
+    animation: none;
+  }
+
+  .minute-popover--static::before {
+    display: none;
+  }
+
+  /* A name its registrant chose not to show: said, quietly. */
+  .minute-popover__rows .minute-popover__withheld,
+  .entry-card__withheld {
+    color: var(--text-faint);
+  }
+
+  .entry-card__withheld {
+    font-size: var(--fs-sm);
+  }
+
+  .minute-popover__reading {
+    color: var(--text-faint);
+  }
+
+  .minute-popover__rows .minute-popover__hook {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    color: var(--accent-text-hi);
+  }
+
+  .minute-popover__rows .minute-popover__hook svg {
+    margin-top: 3px;
+    color: var(--accent-text);
+  }
+
+  /* The bands below the hero, each a hairline from the last. */
+  .band {
+    padding-block: var(--s-16);
+    border-top: 1px solid var(--line);
+  }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    color: var(--text-dim);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  .eyebrow svg {
+    color: var(--text-faint);
+  }
+
+  .band__title {
+    max-width: 22em;
+    margin-top: 0.875rem;
+    font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .band__lede {
+    max-width: 36em;
+    margin-top: 0.875rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* The certificate: the sample on a lit stage, the occasions beside it. */
+  .showcase {
+    display: grid;
+    gap: var(--s-8);
+    margin-top: 2.5rem;
+  }
+
+  .paper-stage {
+    display: grid;
+    justify-items: center;
+    padding: clamp(1.5rem, 5vw, 3rem);
+    border-radius: 1.125rem;
+    background:
+      radial-gradient(60% 50% at 50% 40%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
+      var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .paper {
+    width: min(100%, 25rem);
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--surface-2);
+    box-shadow:
+      0 30px 60px -20px var(--shadow),
+      0 0 0 1px var(--shadow-edge);
+    rotate: -1.2deg;
+  }
+
+  .paper__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: sample-in 360ms var(--ease-out) both;
+  }
+
+  /*
+   * The sample's language, each named in itself, from the configured list: a
+   * certificate is issued in the language its buyer chooses.
+   */
+  .language-switch {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 100%;
+    gap: 2px;
+    margin-top: var(--s-6);
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--bg);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+
+  .language-switch__option {
+    flex-shrink: 0;
+    height: 1.75rem;
+    white-space: nowrap;
+    padding-inline: 0.875rem;
+    border-radius: 999px;
+    color: var(--text-dim);
+    font-size: var(--fs-sm);
+    transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+
+  .language-switch__option[aria-pressed="true"] {
+    background: var(--surface-2);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+
+  .showcase__formats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: var(--s-4);
+  }
+
+  .showcase__caption {
+    margin-top: var(--s-3);
+    color: var(--text-faint);
+    font-size: var(--fs-xs);
+    text-align: center;
+  }
+
+  /* The buyer chooses the certificate's language: a quiet line under the caption. */
+  .showcase__choice {
+    max-width: 28rem;
+    margin-top: var(--s-1);
+    margin-inline: auto;
+    color: var(--text-faint);
+    font-size: var(--fs-xs);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .showcase__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+    gap: 6px;
+  }
+
+  .occasion-choice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 100%;
+    padding-block: 7px;
+    padding-inline: 7px 10px;
+    border-radius: 10px;
+    color: var(--text-dim);
+    font-size: var(--fs-sm);
+    text-align: start;
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+  }
+
+  .occasion-choice[aria-pressed="true"] {
+    background: var(--surface-2);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--line-strong), 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+
+  .occasion-choice__coin {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--line-strong);
+  }
+
+  .occasion-choice__coin--plain {
+    display: grid;
+    place-items: center;
+    background: var(--surface-2);
+    color: var(--text-dim);
+  }
+
+  .occasion-choice__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .occasion-choice__text small {
+    color: var(--text-faint);
+    font-size: 0.6875rem;
+  }
+
+  .showcase__also {
+    max-width: 34em;
+    margin-top: var(--s-4);
+    color: var(--text-faint);
+    font-size: var(--fs-sm);
+  }
+
+  /* How it works: three cards, numbered because they are a sequence. */
+  .steps {
+    display: grid;
+    gap: var(--s-3);
+    margin-top: 2.5rem;
+  }
+
+  .step {
+    padding: 1.375rem;
+    border-radius: 0.875rem;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .step__number {
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: var(--surface-2);
+    color: var(--text-dim);
+    font-size: var(--fs-xs);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+
+  .step__title {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin-top: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .step__title svg {
+    color: var(--text-dim);
+  }
+
+  .step__text {
+    margin-top: var(--s-2);
+    color: var(--text-dim);
+    font-size: var(--fs-sm);
+    line-height: 1.55;
+  }
+
+  .step__example {
+    margin-top: 1.125rem;
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+    font-size: var(--fs-xs);
+    overflow-wrap: anywhere;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  /* As a gift: the promise, and an entry as it previews in a chat. */
+  .gift {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+
+  .gift__points {
+    display: grid;
+    gap: var(--s-3);
+    margin-top: 1.75rem;
+    color: var(--text-dim);
+  }
+
+  .gift__points li {
+    display: flex;
+    gap: var(--s-3);
+  }
+
+  .gift__points svg {
+    flex-shrink: 0;
+    margin-top: 4px;
+    color: var(--available);
+  }
+
+  .gift__points b {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .chat {
+    justify-self: center;
+    width: min(100%, 26rem);
+    padding: 1.125rem;
+    border-radius: 1.5rem;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .chat__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 0.875rem;
+    padding-bottom: 0.875rem;
+    color: var(--text-dim);
+    font-size: var(--fs-xs);
+    box-shadow: inset 0 -1px 0 var(--line);
+  }
+
+  .chat__avatar {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--live) 45%, var(--surface-2)), var(--surface-2));
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+
+  .chat__bubble {
+    width: 88%;
+    margin-inline-start: auto;
+    padding: 6px;
+    border-radius: 16px 16px 4px 16px;
+    background: color-mix(in srgb, var(--live) 16%, var(--surface-2));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--live) 22%, transparent);
+  }
+
+  .chat__preview {
+    overflow: hidden;
+    border-radius: 11px;
+    background: var(--surface-2);
+  }
+
+  .chat__preview img {
+    width: 100%;
+    height: auto;
+  }
+
+  .chat__meta {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 10px 10px;
+  }
+
+  .chat__meta b {
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .chat__meta span {
+    color: var(--text-faint);
+    font-size: var(--fs-xs);
+    overflow-wrap: anywhere;
+  }
+
+  .chat__text {
+    padding: 8px 8px 4px;
+    font-size: var(--fs-sm);
+  }
+
+  .chat__time {
+    display: block;
+    padding: 0 8px 2px;
+    color: var(--text-dim);
+    font-size: 0.6875rem;
+    text-align: end;
+  }
+
+  /* Prices, published: bars a step taller each, the chosen date's step lit. */
+  .prices {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .glide {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: var(--s-2);
+    align-items: end;
+  }
+
+  .glide__step {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .glide__bar {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    height: calc(6rem + var(--step, 0) * 2.25rem);
+    padding: var(--s-3);
+    border-radius: 10px;
+    background: linear-gradient(180deg, var(--surface-2), var(--surface));
+    font-size: clamp(1.125rem, 2.4vw, 1.625rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+
+  .glide__step[data-current] .glide__bar {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 22%, var(--surface-2)), var(--surface));
+    color: var(--accent-text-hi);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+
+  .glide__here {
+    position: absolute;
+    inset-inline: var(--s-3);
+    bottom: 10px;
+    color: var(--accent-text-hi);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.35;
+  }
+
+  .glide__name {
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  .glide__when {
+    color: var(--text-faint);
+    font-size: var(--fs-xs);
+    line-height: 1.4;
+  }
+
+  .prices__fine {
+    max-width: 44em;
+    margin-top: 1.75rem;
+    color: var(--text-faint);
+    font-size: 0.8125rem;
+  }
+
+  /*
+   * The strip of recent entries: a slow drift sideways, the list written twice so the
+   * loop has no seam. Pointed at or focused it stops; with reduced motion it does not move
+   * and is scrolled by hand.
+   */
+  .strip {
+    overflow: hidden;
+    border-block: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  .strip__title {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: var(--s-3) var(--s-4) 0;
+    color: var(--text-faint);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .strip__track {
+    display: flex;
+    width: max-content;
+    animation: strip-drift 90s linear infinite;
+    direction: ltr;
+  }
+
+  .strip:hover .strip__track,
+  .strip:focus-within .strip__track {
+    animation-play-state: paused;
+  }
+
+  .strip__list {
+    display: flex;
+    flex-shrink: 0;
+  }
+
+  .strip__entry {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    padding: var(--s-3) var(--s-6) var(--s-4) 0;
+    font-size: var(--fs-sm);
+    white-space: nowrap;
+  }
+
+  .strip__entry::before {
+    content: "";
+    width: 3px;
+    height: 3px;
+    margin-inline-end: var(--s-4);
+    border-radius: 50%;
+    background: var(--line-strong);
+  }
+
+  .strip__notation {
+    color: var(--text);
+    font-size: 0.8125rem;
+    text-underline-offset: 3px;
+  }
+
+  .strip__what,
+  .strip__entry time {
+    color: var(--text-dim);
+  }
+
+  .strip__name {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    color: var(--text);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    unicode-bidi: isolate;
+  }
+
+  .strip__entry time {
+    color: var(--text-faint);
+    font-size: var(--fs-xs);
+  }
+
+  .strip__coin {
+    flex-shrink: 0;
+    border-radius: 50%;
+  }
+
+  .strip__stamp {
+    flex-shrink: 0;
+    color: var(--text-faint);
+  }
+
+  @keyframes strip-drift {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .strip {
+      overflow-x: auto;
+    }
+
+    .strip__track {
+      animation: none;
+    }
+  }
+
+  @media (hover: hover) {
+    .strip__notation:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .strip__notation:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .relative-time {
+    font-family: var(--font-ui);
+  }
+
+  /* Plainly: five questions, the first open. */
+  .faq {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .faq__item {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .faq__item:first-child {
+    border-top: 1px solid var(--line);
+  }
+
+  .faq__item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding: 1.125rem 2px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__item summary svg {
+    flex-shrink: 0;
+    color: var(--text-faint);
+    transition: rotate var(--dur) var(--ease-out);
+  }
+
+  .faq__item[open] summary svg {
+    rotate: 180deg;
+  }
+
+  .faq__item p {
+    max-width: 40em;
+    margin: -6px 2px 1.125rem;
+    color: var(--text-dim);
+  }
+
+  /* A last call, back to the finder or to today's grid. */
+  .final {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-6);
+    overflow: hidden;
+    padding: clamp(1.75rem, 5vw, 3rem);
+    border-radius: 1.125rem;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+
+  .final::before {
+    content: "";
+    position: absolute;
+    inset-block: auto -60%;
+    inset-inline: 30% -10%;
+    height: 300px;
+    pointer-events: none;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 16%, transparent), transparent);
+  }
+
+  .final > * {
+    position: relative;
+  }
+
+  .final .band__title {
+    margin-top: 0;
+  }
+
+  .final__text {
+    margin-top: 10px;
+    color: var(--text-dim);
+  }
+
+  .final__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .final__actions .btn-primary,
+  .final__actions .btn-secondary {
+    height: 2.5rem;
+    padding-inline: var(--s-4);
+  }
+
+
+  @media (hover: hover) {
+    .link-arrow:hover {
+      color: var(--text);
+    }
+
+    .link-arrow:hover svg,
+    a.btn-primary:hover svg {
+      transform: translateX(2px);
+    }
+
+    a.btn-primary:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .occasion-choice:hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .language-switch__option:hover {
+      color: var(--text);
+    }
+
+  }
+
+  .link-arrow:focus-visible,
+  .occasion-choice:focus-visible,
+  .language-switch__option:focus-visible,
+  .finder__unknown input:focus-visible,
+  .faq__item summary:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  @media (min-width: 48rem) {
+    .steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .hero {
+      padding-block: 5.5rem 6.5rem;
+    }
+
+    .hero__inner {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: 3.5rem;
+    }
+
+    .hero__inner,
+    .band__inner {
+      padding-inline: var(--s-6);
+    }
+
+    .band {
+      padding-block: 6.5rem;
+    }
+
+    .showcase {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: var(--s-16);
+      align-items: start;
+    }
+
+    .paper-stage {
+      order: 2;
+    }
+
+    .gift {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-16);
+    }
+
+    .prices {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+      gap: var(--s-16);
+      align-items: end;
+    }
+
+    .faq {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+      gap: var(--s-16);
+    }
+
+  }
+
+  /*
+   * The entry page: the notation as
+   * the title, its chips, then the entry or its price beside the certificate or the day.
+   */
+  .entry-page {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding: var(--s-8) var(--s-4) var(--s-16);
+  }
+
+  .entry {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-6);
+  }
+
+  .entry__back {
+    width: fit-content;
+  }
+
+  .entry__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+  }
+
+  /*
+   * The notation is never more than 26 characters, in a monospace face of about 0.6em each
+   * (the Arabic page's untracked), so on a phone it is sized to the line rather than broken over two
+   * (2026-10-02, the owner's review: the ordinal stood alone under the rest).
+   */
+  .entry__title {
+    font-size: min(clamp(1.625rem, 5vw, 2.75rem), calc((100vw - 2rem) / 16.5));
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    overflow-wrap: anywhere;
+  }
+
+  .entry__layout {
+    display: grid;
+    gap: var(--s-8);
+    align-items: start;
+  }
+
+  .entry__main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+  }
+
+  .entry-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    padding: 1.375rem;
+    border-radius: 0.875rem;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .entry-card__name {
+    font-size: var(--fs-xl);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  .entry-card__message {
+    color: var(--text-dim);
+    font-size: 1.0625rem;
+    overflow-wrap: anywhere;
+  }
+
+  .entry-card__stamp {
+    color: var(--text-dim);
+    font-size: var(--fs-sm);
+  }
+
+  .entry-facts {
+    display: grid;
+    gap: var(--s-2);
+    margin-top: var(--s-1);
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--line);
+  }
+
+  .entry-facts > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-1) var(--s-4);
+    font-size: var(--fs-sm);
+  }
+
+  .entry-facts dt {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    color: var(--text-dim);
+  }
+
+  .entry-facts dt svg {
+    color: var(--text-faint);
+  }
+
+  .entry-price {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .entry-price__amount {
+    font-size: 2.5rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .entry-price__reason {
+    color: var(--text-dim);
+  }
+
+  .entry-card__line {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-2);
+    color: var(--text-dim);
+    font-size: var(--fs-sm);
+  }
+
+  .entry-card__line svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--text-faint);
+  }
+
+  .entry-card__line--hook {
+    color: var(--accent-text-hi);
+    font-weight: 500;
+  }
+
+  .entry-card__line--hook svg {
+    color: var(--accent-text);
+  }
+
+  .entry__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .entry__actions .btn-primary,
+  .entry__actions .btn-secondary,
+  .entry-downloads .btn-secondary {
+    height: 2.5rem;
+    padding-inline: var(--s-4);
+  }
+
+  .entry-downloads {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--s-2);
+    margin-top: var(--s-6);
+  }
+
+  .entry-downloads__also {
+    margin-top: var(--s-3);
+  }
+
+  .paper--flat {
+    rotate: none;
+  }
+
+  .grid-card__link {
+    margin-inline-start: auto;
+  }
+
+  .entry-skeleton {
+    min-height: 32rem;
+  }
+
+  @media (min-width: 64rem) {
+    .entry-page {
+      padding: var(--s-12) var(--s-6) 6rem;
+    }
+
+    .entry__layout {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: 3.5rem;
+    }
+  }
+
+  /* The 404: the registry's words for an address with nothing at it, and the ways on. */
+  .lost {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-3);
+    width: 100%;
+    max-width: 42rem;
+    margin-inline: auto;
+    padding: var(--s-16) var(--s-4);
+  }
+
+  .lost__code {
+    color: var(--text-faint);
+    font-size: var(--fs-3xl);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .lost__title {
+    margin-top: var(--s-3);
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  .lost__text {
+    color: var(--text-dim);
+  }
+
+  .lost__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin-top: var(--s-4);
+  }
+
+  .lost__actions .btn-primary,
+  .lost__actions .btn-secondary {
+    height: 2.5rem;
+    padding-inline: var(--s-4);
+  }
+
+  .lost__hint {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: var(--s-2);
+    color: var(--text-faint);
+    font-size: var(--fs-sm);
+  }
+
+  /* Back to the visitor's own today from any month. */
+  .date-nav__today {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 2rem;
+    padding-inline: 0.75rem;
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--text-dim);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+
+  @media (hover: hover) {
+    .date-nav__today:hover {
+      background: var(--line);
+      color: var(--text);
+    }
+  }
+
+  .date-nav__today[aria-current="date"] {
+    color: var(--accent-text);
+  }
+
+  .date-nav__today:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+
+  /*
+   * Hours to jump by, where the day is taller than the screen: a phone scrolls
+   * through 24 rows to reach the evening, so every third hour is one press away. On a
+   * screen tall enough to hold the grid, or wide enough to be no phone, they are hidden.
+   */
+  .hour-marks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: var(--s-3);
+  }
+
+  @media (min-height: 56rem), (min-width: 64rem) {
+    .hour-marks {
+      display: none;
+    }
+  }
+
+  .hour-marks__hour {
+    flex: 1 1 0;
+    min-width: 2.25rem;
+    padding: 5px 0;
+    border-radius: 6px;
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--text-dim);
+    font-size: var(--fs-xs);
+    transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+
+  @media (hover: hover) {
+    .hour-marks__hour:hover {
+      background: var(--line);
+      color: var(--text);
+    }
+  }
+
+  .hour-marks__hour:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+
+  /*
+   * The open minutes nearest a minute that cannot be claimed: on the entry page
+   * under its card, and inside both popovers, where the label is shorter.
+   */
+  .nearest {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2);
+    margin-top: var(--s-3);
+    color: var(--text-faint);
+    font-size: var(--fs-sm);
+  }
+
+  .nearest--compact {
+    gap: 6px;
+    margin-top: 0.625rem;
+    font-size: var(--fs-xs);
+  }
+
+  .nearest__label {
+    margin-inline-end: 2px;
+  }
+
+  .nearest__minute {
+    padding: 3px 0.5rem;
+    border-radius: 6px;
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--text);
+    font-size: var(--fs-sm);
+    transition: background var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+  }
+
+  .nearest--compact .nearest__minute {
+    padding: 2px 0.4375rem;
+    font-size: var(--fs-xs);
+  }
+
+  @media (hover: hover) {
+    .nearest__minute:hover {
+      background: var(--line);
+      box-shadow: inset 0 0 0 1px var(--line-strong);
+    }
+  }
+
+  .nearest__minute:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+
+  /* The server's reference for an error page, to quote when writing in. */
+  .lost__reference {
+    margin-top: var(--s-4);
+    color: var(--text-faint);
+    font-size: var(--fs-xs);
+  }
+
+  .lost__reference code {
+    font-family: var(--font-mono);
+    user-select: all;
+  }
+
+  /* A phone has no keys to press. */
+  @media (hover: none) {
+    .lost__hint {
+      display: none;
+    }
+  }
+
+  /*
+   * Moments to explore: cards in the site's own look, each its minute in the notation,
+   * what it is known for, whose clock it is on, and a status line that streams in last. On the
+   * home page after the hero, on /moments in two groups, and a line on each moment's own page.
+   */
+  .moments {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
+    gap: var(--s-3);
+    margin: var(--s-6) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .moment {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: var(--s-2);
+  }
+
+  .moment__link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    padding: 1rem 1.125rem;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--text);
+    transition: background-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+  }
+
+  .moment__notation {
+    color: var(--text-dim);
+    font-size: 0.8125rem;
+  }
+
+  .moment__title {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--s-2);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .moment__arrow {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--text-faint);
+    transition: color var(--dur-fast) var(--ease);
+  }
+
+  .moment__line {
+    color: var(--text-dim);
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+  }
+
+  .moment__clock {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-faint);
+    font-size: 0.8125rem;
+  }
+
+  .moment__status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 1.75rem;
+    margin-top: auto;
+    padding-top: var(--s-2);
+    box-shadow: inset 0 1px 0 var(--line);
+    color: var(--text-dim);
+    font-size: 0.8125rem;
+  }
+
+  .moment__status b {
+    margin-inline-start: auto;
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .moment__source {
+    justify-self: start;
+    padding-inline: 0.25rem;
+    color: var(--text-faint);
+    font-size: 0.75rem;
+  }
+
+  @media (hover: hover) {
+    .moment__link:hover {
+      background: var(--surface-2);
+      box-shadow: inset 0 0 0 1px var(--line-strong);
+    }
+
+    .moment__link:hover .moment__arrow {
+      color: var(--accent-text);
+    }
+
+    .moment__source:hover {
+      color: var(--text-dim);
+    }
+  }
+
+  .moment__link:focus-visible,
+  .moment__source:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+
+  .moments__all {
+    margin-top: var(--s-6);
+  }
+
+  .moments-page {
+    display: grid;
+    gap: var(--s-12);
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding: var(--s-12) var(--s-4) var(--s-16);
+  }
+
+  .moments-group {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .moments-group .moments {
+    margin-top: var(--s-3);
+  }
+
+  .entry__moment {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    max-width: 44rem;
+    margin-top: var(--s-4);
+    color: var(--text-dim);
+    font-size: var(--fs-sm);
+    line-height: 1.55;
+  }
+
+  .entry__moment svg {
+    flex-shrink: 0;
+    margin-top: 3px;
+    color: var(--accent-text);
+  }
+
+  .entry__moment b {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /*
+   * The theme switch: a menu behind the current look's
+   * icon in the header from tablet width, and three icons in the footer of every page.
+   */
+  .theme-menu {
+    position: relative;
+    display: none;
+  }
+
+  @media (min-width: 40rem) {
+    .theme-menu {
+      display: block;
+    }
+  }
+
+  .theme-menu__panel {
+    position: absolute;
+    top: calc(100% + var(--s-2));
+    inset-inline-end: 0;
+    z-index: 50;
+    min-width: 10.5rem;
+    padding: 6px;
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--line-strong), 0 20px 40px -12px var(--shadow);
+    transform-origin: 90% 0;
+    animation: popover-in 160ms var(--ease-out) both;
+  }
+
+  .theme-menu__option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 2.125rem;
+    padding-inline: 10px;
+    border-radius: var(--radius);
+    color: var(--text-dim);
+    font-size: var(--fs-sm);
+  }
+
+  .theme-menu__option[aria-pressed="true"] {
+    color: var(--text);
+  }
+
+  .theme-menu__tick {
+    margin-inline-start: auto;
+    visibility: hidden;
+    color: var(--accent-text);
+  }
+
+  .theme-menu__option[aria-pressed="true"] .theme-menu__tick {
+    visibility: visible;
+  }
+
+  .theme-choice {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+
+  .theme-choice__option {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 1.75rem;
+    border-radius: 999px;
+    color: var(--text-faint);
+    transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+  }
+
+  .theme-choice__option[aria-pressed="true"] {
+    background: var(--surface-2);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+
+  @media (hover: hover) {
+    .theme-menu__option:hover {
+      background: color-mix(in srgb, var(--text) 6%, transparent);
+      color: var(--text);
+    }
+
+    .theme-choice__option:hover {
+      color: var(--text);
+    }
+  }
+
+  .theme-menu__option:focus-visible,
+  .theme-choice__option:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+
+  /*
+   * The language switch: the last thing in the header's row
+   * at every width, the current language in its own words behind a globe, opening each
+   * language in its own. On a phone its chevron goes, and at 320 pixels it tightens, so the
+   * row stays one row.
+   */
+  .site-language {
+    position: relative;
+  }
+
+  .site-language__trigger {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 2rem;
+    padding-inline: 0.5625rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text-dim);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    transition: color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+  }
+
+  .site-language__trigger [lang="ar"] {
+    font-size: 0.84375rem;
+  }
+
+  .site-language__trigger[aria-expanded="true"] {
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 25%, var(--line-strong));
+  }
+
+  .site-language__chevron {
+    display: none;
+    color: var(--text-faint);
+    transition: rotate 160ms var(--ease);
+  }
+
+  .site-language__trigger[aria-expanded="true"] .site-language__chevron {
+    rotate: 180deg;
+  }
+
+  @media (min-width: 40rem) {
+    .site-language__trigger {
+      padding-inline: 0.625rem 0.5rem;
+    }
+
+    .site-language__chevron {
+      display: block;
+    }
+  }
+
+  /*
+   * At 320 pixels the row is full: the longest name, Français, still fits inside the margins
+   * with the wordmark and the switch drawn a little tighter.
+   */
+  @media (max-width: 22.5rem) {
+    .site-header .brand {
+      gap: 6px;
+    }
+
+    .site-language__trigger {
+      gap: 3px;
+      padding-inline: 0.3125rem;
+    }
+  }
+
+  .site-language__menu {
+    position: absolute;
+    top: calc(100% + var(--s-2));
+    inset-inline-end: 0;
+    z-index: 50;
+    min-width: 11rem;
+    padding: 6px;
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--line-strong), 0 20px 40px -12px var(--shadow);
+    transform-origin: 90% 0;
+    animation: popover-in 160ms var(--ease-out) both;
+  }
+
+  [dir="rtl"] .site-language__menu {
+    transform-origin: 10% 0;
+  }
+
+  /* In the footer the menu opens upward, from the start edge of its own row. */
+  .site-language[data-placement="up"] .site-language__menu {
+    top: auto;
+    bottom: calc(100% + var(--s-2));
+    inset-inline-start: 0;
+    inset-inline-end: auto;
+    transform-origin: 10% 100%;
+  }
+
+  [dir="rtl"] .site-language[data-placement="up"] .site-language__menu {
+    transform-origin: 90% 100%;
+  }
+
+  .site-footer__inner.site-footer__languages {
+    padding-top: 0;
+  }
+
+  .site-footer__inner:has(+ .site-footer__languages) {
+    padding-bottom: var(--s-4);
+  }
+
+  .site-language__option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 2.25rem;
+    padding-inline: 10px;
+    border-radius: var(--radius);
+    color: var(--text-dim);
+    font-size: var(--fs-sm);
+  }
+
+  .site-language__option[aria-checked="true"] {
+    color: var(--text);
+  }
+
+  .site-language__tick {
+    margin-inline-start: auto;
+    visibility: hidden;
+    color: var(--accent-text);
+  }
+
+  .site-language__option[aria-checked="true"] .site-language__tick {
+    visibility: visible;
+  }
+
+  /*
+   * The quiet suggestion to a browser set to another language: one line, floating at
+   * the foot of the screen at the end of the page's row, so it moves nothing as it appears.
+   * It is written in its own language's direction, inside a box that keeps the page's.
+   */
+  .language-suggestion {
+    position: fixed;
+    inset-inline-end: var(--s-4);
+    bottom: calc(var(--s-4) + env(safe-area-inset-bottom, 0px));
+    z-index: 30;
+    max-width: calc(100% - 2 * var(--s-4));
+    animation: notice-in 260ms var(--ease-out) both;
+  }
+
+  .language-suggestion__line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px;
+    padding-inline-start: 12px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text-dim);
+    font-size: 0.8125rem;
+    box-shadow: inset 0 0 0 1px var(--line-strong), 0 16px 32px -16px var(--shadow);
+  }
+
+  .language-suggestion__line > svg {
+    color: var(--text-faint);
+  }
+
+  .language-suggestion__open {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 1.75rem;
+    padding-inline: 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 500;
+    white-space: nowrap;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+
+  .language-suggestion__close {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 999px;
+    color: var(--text-faint);
+  }
+
+  @media (max-width: 40rem) {
+    .language-suggestion {
+      inset-inline: var(--s-3);
+      max-width: none;
+    }
+
+    .language-suggestion__line {
+      justify-content: space-between;
+    }
+  }
+
+  /* The narrowest phones keep the line to its link and its close. */
+  @media (max-width: 22.5rem) {
+    .language-suggestion__text {
+      display: none;
+    }
+  }
+
+  @media (hover: hover) {
+    .site-language__trigger:hover {
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 25%, var(--line-strong));
+    }
+
+    .site-language__option:hover {
+      background: color-mix(in srgb, var(--text) 6%, transparent);
+      color: var(--text);
+    }
+
+    .language-suggestion__open:hover {
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 25%, var(--line-strong));
+    }
+
+    .language-suggestion__close:hover {
+      background: color-mix(in srgb, var(--text) 6%, transparent);
+      color: var(--text);
+    }
+  }
+
+  .site-language__trigger:focus-visible,
+  .language-suggestion__open:focus-visible,
+  .language-suggestion__close:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+
+  .site-language__option:focus-visible {
+    background: color-mix(in srgb, var(--text) 6%, transparent);
+    color: var(--text);
+    outline: 2px solid var(--accent-text);
+    outline-offset: -2px;
+  }
+
+  /* The footer of every page: the disclosure, and the theme switch. */
+  .site-footer {
+    border-top: 1px solid var(--line);
+    color: var(--text-faint);
+    font-size: 0.8125rem;
+  }
+
+  .site-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: var(--s-8) var(--s-4) calc(var(--s-8) + env(safe-area-inset-bottom, 0px));
+  }
+
+  @media (min-width: 64rem) {
+    .site-footer__inner {
+      padding-inline: var(--s-6);
+    }
+  }
+
+  /*
+   * The claim flow: one column, Personalize then
+   * Review, with the steps named across the top so the end is always in sight.
+   */
+  .claim-page {
+    width: 100%;
+    max-width: 38rem;
+    margin-inline: auto;
+    padding: var(--s-12) var(--s-4) var(--s-16);
+  }
+
+  /*
+   * The buyer's own certificate at Review: the certificate's proportions, lifted off
+   * the page like the paper it previews, and a faint frame of the same size while it is drawn.
+   */
+  .claim__preview {
+    display: grid;
+    justify-items: center;
+    gap: var(--s-3);
+    margin: 0;
+    text-align: center;
+  }
+
+  .claim__preview-frame {
+    display: block;
+    width: min(100%, 20rem);
+    height: auto;
+    aspect-ratio: 4 / 5;
+    border-radius: 0.375rem;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line), 0 18px 40px -18px var(--shadow);
+  }
+
+  .claim__preview-frame[data-loading] {
+    animation: preview-drawing 1.4s var(--ease) infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .claim__preview-frame[data-loading] {
+      animation: none;
+    }
+  }
+
+  .claim-skeleton {
+    height: 28rem;
+    border-radius: 1rem;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .claim__back {
+    font-size: var(--fs-sm);
+  }
+
+  .claim__title {
+    margin-top: 0.75rem;
+    font-size: clamp(1.6rem, 4vw, 2.25rem);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .claim__lede {
+    margin-top: var(--s-3);
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  .claim__steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin-top: var(--s-4);
+    color: var(--text-faint);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+  }
+
+  .claim__steps li[aria-current="step"] {
+    color: var(--accent-text);
+  }
+
+  .claim__form,
+  .claim__review {
+    display: grid;
+    gap: var(--s-6);
+    margin-top: var(--s-8);
+  }
+
+  .claim__group {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  /* The name choice of M2d, which decides what the registry shows. */
+  .claim__choice {
+    display: flex;
+    gap: 0.75rem;
+    padding: 1rem 1.125rem;
+    border-radius: 0.875rem;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+    cursor: pointer;
+  }
+
+  .claim__choice input {
+    margin-top: 3px;
+    accent-color: var(--accent);
+  }
+
+  .claim__choice > span {
+    display: grid;
+    gap: 4px;
+    font-size: var(--fs-sm);
+  }
+
+  .claim__choice-note {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-dim);
+  }
+
+  .claim__choice-note svg {
+    flex-shrink: 0;
+  }
+
+  /* The gift's note runs to two lines: its icon keeps to the first. */
+  .claim__gift .claim__choice-note {
+    align-items: flex-start;
+  }
+
+  .claim__gift .claim__choice-note svg {
+    margin-top: 3px;
+  }
+
+  .claim__occasions,
+  .claim__languages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .claim__occasion {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--text-dim);
+    font-size: var(--fs-sm);
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+  }
+
+  .claim__occasion input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .claim__occasion[data-chosen] {
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--accent-text);
+    color: var(--text);
+  }
+
+  .claim__occasion:has(input:focus-visible) {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+
+  .claim__occasion-note {
+    color: var(--text-faint);
+    font-size: var(--fs-xs);
+  }
+
+  /* The rest of the catalogue, until it is asked for. */
+  .claim__more {
+    color: var(--accent-text);
+  }
+
+  .claim__facts {
+    display: grid;
+    gap: var(--s-3);
+    padding: 1.125rem 1.25rem;
+    border-radius: 0.875rem;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .claim__facts > div {
+    display: grid;
+    gap: 2px;
+  }
+
+  .claim__facts dt {
+    color: var(--text-faint);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .claim__facts dd {
+    display: grid;
+    gap: 2px;
+  }
+
+  .claim__note {
+    color: var(--text-dim);
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+  }
+
+  .claim__price {
+    display: grid;
+    gap: var(--s-2);
+    padding: 1.125rem 1.25rem;
+    border-radius: 0.875rem;
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .claim__amount {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .claim__amount svg {
+    align-self: center;
+    color: var(--accent-text);
+  }
+
+  .claim__amount b {
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .claim__amount span {
+    color: var(--text-dim);
+    font-size: var(--fs-sm);
+  }
+
+  .claim__receives,
+  .claim__disclosures {
+    display: grid;
+    gap: var(--s-2);
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+  }
+
+  .claim__receives li,
+  .claim__disclosures li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.5rem;
+    align-items: start;
+  }
+
+  .claim__receives svg {
+    margin-top: 3px;
+    color: var(--available);
+  }
+
+  .claim__disclosures {
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+    color: var(--text-faint);
+    font-size: var(--fs-xs);
+  }
+
+  .claim__disclosures svg {
+    margin-top: 2px;
+  }
+
+  .claim__error {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--danger);
+    font-size: var(--fs-sm);
+  }
+
+  .claim__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .claim__go {
+    height: 2.75rem;
+    padding-inline: var(--s-6);
+  }
+
+  .claim__why,
+  .entry-card__why {
+    justify-self: start;
+  }
+
+  .claim__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3);
+  }
+
+  .claim__bar-price {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  /*
+   * On a phone the step's action and its price stay at the foot of the screen (2026-10-02,
+   * the owner's review): the Review step's button sat two screens down. Full-bleed, as
+   * translucent as the header, and clear of the home indicator.
+   */
+  @media (max-width: 39.99rem) {
+    .claim__bar {
+      position: sticky;
+      bottom: 0;
+      z-index: 30;
+      flex-wrap: nowrap;
+      width: 100vw;
+      margin-inline: calc(50% - 50vw);
+      padding: var(--s-3) 1rem calc(var(--s-3) + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid var(--line);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      backdrop-filter: saturate(140%) blur(14px);
+    }
+
+    .claim__bar .claim__go {
+      flex: 1;
+      justify-content: center;
+    }
+  }
+
+  .claim__spin {
+    animation: claim-spin 900ms linear infinite;
+  }
+
+  @keyframes claim-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .claim__spin {
+      animation: none;
+    }
+  }
+
+  .claim-taken {
+    padding: var(--s-8) 0;
+  }
+
+  /* The stand-in checkout, which plays the provider until one is chosen. */
+  .checkout {
+    display: grid;
+    gap: var(--s-6);
+    width: 100%;
+    max-width: 30rem;
+    margin-inline: auto;
+    padding: var(--s-12) var(--s-4) var(--s-16);
+  }
+
+  .checkout__warning {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+    box-shadow: inset 0 0 0 1px var(--accent-text);
+    color: var(--text);
+    font-size: var(--fs-sm);
+  }
+
+  .checkout__warning svg {
+    flex-shrink: 0;
+    color: var(--accent-text);
+  }
+
+  /* Where a buyer lands when the payment is done. */
+  .done {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .done__paper {
+    margin-top: var(--s-4);
+  }
+
+  .done__waiting {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: var(--s-4);
+    color: var(--text-dim);
+    font-size: var(--fs-sm);
+  }
+
+  .done__entry {
+    margin-top: var(--s-2);
+  }
+
+  /* A gift's card, 10 x 15 cm, after the certificate on the buyer's own pages. */
+  .gift-card-panel {
+    display: grid;
+    gap: var(--s-3);
+    margin-top: var(--s-8);
+    padding-top: var(--s-8);
+    border-top: 1px solid var(--line);
+  }
+
+  .gift-card-panel__title {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .gift-card-panel__title svg {
+    color: var(--text-dim);
+  }
+
+  .paper--card {
+    width: min(100%, 20rem);
+    aspect-ratio: 2 / 3;
+  }
+
+  .claim__gift {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .claim__gift-from {
+    margin-inline-start: 1.75rem;
+  }
+
+  /* The queue of names waiting to be read, the owner's page and nobody else's. */
+  .queue {
+    display: grid;
+    gap: var(--s-3);
+    margin-top: var(--s-8);
+  }
+
+  .queue__item {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-4);
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.125rem 1.25rem;
+    border-radius: 0.875rem;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .queue__what {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .queue__notation {
+    color: var(--text-dim);
+    font-size: var(--fs-sm);
+  }
+
+  .queue__name {
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .queue__message {
+    color: var(--text-dim);
+    font-size: var(--fs-sm);
+  }
+
+  .queue__meta {
+    color: var(--text-faint);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+  }
+
+  .queue__decide {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  /* The registrant's private page: the one switch that matters, and its state. */
+  .manage__choice {
+    display: grid;
+    gap: var(--s-3);
+    justify-items: start;
+    margin-top: var(--s-2);
+    padding: 1.125rem 1.25rem;
+    border-radius: 0.875rem;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .manage__state {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--fs-sm);
+  }
+
+  .manage__state svg {
+    flex-shrink: 0;
+    color: var(--text-dim);
+  }
+
+  .manage__keep {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: var(--s-6);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+    color: var(--text-faint);
+  }
+
+  /*
+   * Occasion pages: an occasion's or a country's, and the two lists that lead to
+   * them. The head names it in English and in Arabic as the certificate prints it; below it
+   * the next date with a minute's price, the sample certificate beside, and every year open
+   * by decade. On a phone the sample follows the next date, so it is seen before the years.
+   */
+  .occasion-page {
+    display: grid;
+    gap: var(--s-12);
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding: var(--s-12) var(--s-4) var(--s-16);
+  }
+
+  .occasion-page > .doc-page__note {
+    margin-top: 0;
+  }
+
+  .occasion-head__lede {
+    max-width: 44rem;
+  }
+
+  .occasion-coin {
+    flex-shrink: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--line-strong);
+  }
+
+  .occasion-coin--plain {
+    display: grid;
+    place-items: center;
+    color: var(--text-dim);
+  }
+
+  /* A flag's colours as a row of dots, each ringed so a white one shows on either theme. */
+  .flag-dots {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .flag-dots > span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 1.5px var(--bg),
+      inset 0 0 0 1px var(--line-strong);
+  }
+
+  .flag-dots > span + span {
+    margin-inline-start: -2px;
+  }
+
+  .occasion-body {
+    display: grid;
+    grid-template-areas: "next" "sample" "more";
+    gap: var(--s-8);
+  }
+
+  .occasion-body__next {
+    grid-area: next;
+  }
+
+  .occasion-body__more {
+    display: grid;
+    grid-area: more;
+    gap: var(--s-12);
+  }
+
+  .occasion-sample {
+    grid-area: sample;
+    margin: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .occasion-body {
+      grid-template-areas: "next sample" "more sample";
+      grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+      grid-template-rows: auto 1fr;
+      column-gap: var(--s-12);
+      align-items: start;
+    }
+
+    .occasion-sample {
+      position: sticky;
+      top: calc(3.5rem + env(safe-area-inset-top, 0px) + var(--s-6));
+    }
+  }
+
+  .occasion-next {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-2);
+    padding: 1.25rem 1.375rem;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .occasion-next--waiting {
+    min-height: 11.5rem;
+  }
+
+  .occasion-next__label {
+    color: var(--text-dim);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  .occasion-next__date {
+    font-size: clamp(1.5rem, 3vw, 1.875rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+
+  .occasion-next__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-dim);
+    font-size: var(--fs-sm);
+  }
+
+  .occasion-next__price b {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .occasion-next__note {
+    max-width: 34rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  .occasion-next__open {
+    margin-top: var(--s-2);
+  }
+
+  /* The picker's panel hangs from here, and takes its full width. */
+  .occasion-picker__anchor {
+    position: relative;
+    width: min(100%, 17.5rem);
+    margin-top: var(--s-2);
+  }
+
+  .occasion-section {
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+  }
+
+  .occasion-section__more {
+    margin-top: var(--s-2);
+  }
+
+  .decades {
+    display: grid;
+    gap: var(--s-2);
+    margin-top: var(--s-4);
+  }
+
+  .decades--waiting {
+    min-height: 16rem;
+  }
+
+  .decade {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--s-3);
+  }
+
+  .decade__label {
+    color: var(--text-faint);
+    font-size: 0.8125rem;
+  }
+
+  .decade__years {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .year-link {
+    display: inline-flex;
+    align-items: center;
+    height: 1.75rem;
+    padding-inline: 0.5rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text-dim);
+    font-size: var(--fs-sm);
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+
+  .occasion-also {
+    display: grid;
+    gap: var(--s-2);
+    margin: var(--s-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .occasion-also__day {
+    display: grid;
+    gap: 4px;
+    padding: 0.875rem 1rem;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .occasion-also__name {
+    font-weight: 600;
+  }
+
+  .occasion-also__when {
+    color: var(--text-dim);
+    font-size: var(--fs-sm);
+  }
+
+  .occasion-also__next {
+    min-height: 1.25rem;
+    font-size: var(--fs-sm);
+  }
+
+  .occasion-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: var(--s-2);
+    margin: var(--s-4) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .occasion-row {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    height: 100%;
+    padding: 0.75rem 0.875rem;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--text);
+    transition: background-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+  }
+
+  .occasion-row__mark {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+  }
+
+  .occasion-row__text {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .occasion-row__name {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+
+  .occasion-row__detail {
+    color: var(--text-dim);
+    font-size: 0.8125rem;
+  }
+
+  .occasion-row__arrow {
+    flex-shrink: 0;
+    margin-inline-start: auto;
+    color: var(--text-faint);
+    transition: color var(--dur-fast) var(--ease);
+  }
+
+  .national-months {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: var(--s-6);
+  }
+
+  .national-month {
+    scroll-margin-top: calc(3.5rem + env(safe-area-inset-top, 0px) + var(--s-6));
+  }
+
+  .national-rows {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: 4px var(--s-2);
+    margin: var(--s-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .national-row {
+    display: grid;
+    grid-template-columns: 1.75rem 2rem minmax(0, 1fr);
+    grid-template-areas: "day mark country" "day mark name";
+    align-items: center;
+    column-gap: var(--s-3);
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius);
+    color: var(--text);
+    transition: background-color var(--dur-fast) var(--ease);
+  }
+
+  .national-row__day {
+    grid-area: day;
+    color: var(--text-dim);
+    font-size: var(--fs-sm);
+    text-align: end;
+  }
+
+  .national-row__mark {
+    display: grid;
+    grid-area: mark;
+    place-items: center;
+  }
+
+  .national-row__country {
+    grid-area: country;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+
+  .national-row__name {
+    grid-area: name;
+    color: var(--text-dim);
+    font-size: 0.8125rem;
+  }
+
+  .chip--link {
+    color: var(--text);
+    transition: background-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+  }
+
+  @media (hover: hover) {
+    .occasion-row:hover {
+      background: var(--surface-2);
+      box-shadow: inset 0 0 0 1px var(--line-strong);
+    }
+
+    .occasion-row:hover .occasion-row__arrow {
+      color: var(--accent-text);
+    }
+
+    .year-link:hover,
+    .national-row:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .chip--link:hover {
+      background: var(--surface-2);
+      box-shadow: inset 0 0 0 1px var(--line-strong);
+    }
+  }
+
+  .occasion-row:focus-visible,
+  .year-link:focus-visible,
+  .national-row:focus-visible,
+  .chip--link:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+
+  /* A page of plain words, such as Privacy: a narrow column, rules as small cards. */
+  .doc-page {
+    width: 100%;
+    max-width: 46rem;
+    margin-inline: auto;
+    padding: var(--s-12) var(--s-4) var(--s-16);
+  }
+
+  .doc-page__title {
+    margin-top: 0.875rem;
+    font-size: clamp(1.9rem, 4.5vw, 2.75rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .doc-page__lede {
+    margin-top: 0.875rem;
+    color: var(--text-dim);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .doc-rules {
+    display: grid;
+    gap: var(--s-3);
+    margin-top: var(--s-8);
+  }
+
+  .doc-rule {
+    padding: 1.125rem 1.25rem;
+    border-radius: 0.875rem;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .doc-rule__title {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: var(--fs-md);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .doc-rule__title svg {
+    color: var(--text-dim);
+  }
+
+  .doc-rule p {
+    margin-top: 6px;
+    color: var(--text-dim);
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+  }
+
+  .doc-section {
+    margin-top: var(--s-12);
+    scroll-margin-top: calc(3.5rem + env(safe-area-inset-top, 0px) + var(--s-6));
+  }
+
+  .doc-section__title {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .doc-section__title svg {
+    color: var(--text-dim);
+  }
+
+  .doc-section__text {
+    margin-top: var(--s-2);
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  .doc-page__note {
+    margin-top: var(--s-12);
+    padding-top: var(--s-6);
+    border-top: 1px solid var(--line);
+    color: var(--text-faint);
+    font-size: var(--fs-sm);
+  }
+
+  .doc-page__note a {
+    color: var(--text-dim);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .doc-section__body {
+    margin-top: var(--s-4);
+  }
+
+  /*
+   * A legal page in any language but English says, at the top, that it is a translation and
+   * that the English text prevails: plain, and set apart.
+   */
+  .doc-page__translated {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-2);
+    margin-top: var(--s-6);
+    padding: 0.75rem 0.875rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--text-dim);
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+  }
+
+  .doc-page__translated svg {
+    flex-shrink: 0;
+    margin-top: 0.1875rem;
+    color: var(--text-faint);
+  }
+
+  .doc-page__translated a {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /*
+   * The published price schedule on /about: the promise set apart, the two steps, and
+   * each table in a sheet of its own that scrolls sideways on a phone rather than squeeze.
+   */
+  .promise {
+    margin-top: var(--s-4);
+    padding: 1.25rem;
+    border-radius: 0.875rem;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .promise__words {
+    color: var(--accent-text);
+    font-size: clamp(1.375rem, 3.5vw, 1.75rem);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .promise__reason {
+    margin-top: var(--s-2);
+    color: var(--text-dim);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* How the three make a price, in two plain steps rather than a formula. */
+  .price-steps {
+    display: grid;
+    gap: var(--s-2);
+    margin-top: var(--s-4);
+    padding: 0.875rem 1.125rem;
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--line);
+    list-style: none;
+    counter-reset: price-step;
+  }
+
+  .price-steps li {
+    display: flex;
+    gap: var(--s-3);
+    line-height: 1.5;
+    counter-increment: price-step;
+  }
+
+  .price-steps li::before {
+    content: counter(price-step);
+    flex: none;
+    color: var(--accent-text);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .schedule__title {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin-top: var(--s-8);
+    font-size: var(--fs-md);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .schedule__title svg {
+    color: var(--text-dim);
+  }
+
+  .schedule {
+    margin-top: var(--s-3);
+    overflow-x: auto;
+    border-radius: 0.875rem;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .schedule table {
+    width: 100%;
+    min-width: 30rem;
+    border-collapse: collapse;
+    font-size: var(--fs-sm);
+  }
+
+  .schedule th,
+  .schedule td {
+    padding: 0.625rem 1rem;
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .schedule thead th {
+    border-bottom: 1px solid var(--line);
+    color: var(--text-faint);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .schedule tbody tr + tr > * {
+    border-top: 1px solid var(--line);
+  }
+
+  .schedule tbody th {
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .schedule tbody td {
+    color: var(--text-dim);
+  }
+
+  .schedule .schedule__number {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .schedule tbody .schedule__number {
+    color: var(--text);
+    font-family: var(--font-mono);
+  }
+
+  .schedule .schedule__times {
+    font-family: var(--font-mono);
+  }
+
+  .schedule + .doc-rules {
+    margin-top: var(--s-6);
+  }
+
+  /* The request form: the finder's fields, and a choice drawn as a pair of options. */
+  .request-form {
+    display: grid;
+    gap: var(--s-4);
+    margin-top: var(--s-6);
+    padding: 1.25rem;
+    border-radius: 0.875rem;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line-strong), 0 20px 50px -30px var(--shadow);
+  }
+
+  .choice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    min-width: 0;
+    border: 0;
+  }
+
+  .choice legend {
+    width: 100%;
+    margin-bottom: 5px;
+  }
+
+  .choice__option {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 2.5rem;
+    padding: 0 var(--s-3);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text-dim);
+    font-size: var(--fs-sm);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    cursor: pointer;
+  }
+
+  .choice__option:has(input:checked) {
+    background: var(--surface-2);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--accent-text);
+  }
+
+  .choice__option input {
+    accent-color: var(--accent);
+  }
+
+  .field__input--area {
+    height: auto;
+    padding-block: 10px;
+    font-family: var(--font-ui);
+    line-height: 1.5;
+    resize: vertical;
+  }
+
+  .field__hint {
+    padding-inline-start: 2px;
+    color: var(--text-faint);
+    font-size: var(--fs-xs);
+  }
+
+  /* Out of sight and out of reach for people; bots fill it anyway. */
+  .request-form__trap {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .request-form__error {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    color: var(--danger);
+    font-size: var(--fs-sm);
+  }
+
+  .request-form__send {
+    justify-self: start;
+    height: 2.5rem;
+    padding-inline: var(--s-4);
+  }
+
+  .request-sent {
+    display: flex;
+    gap: var(--s-3);
+    margin-top: var(--s-6);
+    padding: 1.25rem;
+    border-radius: 0.875rem;
+    background: var(--surface);
+    color: var(--text-dim);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+
+  .request-sent svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--available);
+  }
+
+  .request-sent__title {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* Six links: on a phone they wrap rather than push the page sideways. */
+  .site-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+    margin-inline-end: auto;
+  }
+
+  .site-footer__links a {
+    color: var(--text-dim);
+  }
+
+  .entry-card__request {
+    width: fit-content;
+    font-size: var(--fs-sm);
+  }
+
+  @media (hover: hover) {
+    .site-footer__links a:hover {
+      color: var(--text);
+    }
+  }
+
+  .choice__option:has(input:focus-visible),
+  .site-footer__links a:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+
+  /* On a phone, once the finder has scrolled away: the way back to it, at the foot of the screen. */
+  .find-bar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 30;
+    display: flex;
+    justify-content: center;
+    padding: var(--s-3) var(--s-4) calc(var(--s-3) + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 -1px 0 var(--line);
+    transform: translateY(100%);
+    visibility: hidden;
+    transition: transform var(--dur-fast) var(--ease), visibility var(--dur-fast);
+  }
+
+  .find-bar[data-shown="true"] {
+    transform: none;
+    visibility: visible;
+  }
+
+  .find-bar .btn-primary {
+    width: 100%;
+    justify-content: center;
+    height: 2.75rem;
+  }
+
+  @media (min-width: 48rem) {
+    .find-bar {
+      display: none;
+    }
+  }
+
+  /* A finger needs 44px: the footer's links, languages and theme switch grow their hit area
+     on a touch screen without changing how they look. */
+  @media (pointer: coarse) {
+    .site-footer__links a,
+    .site-language__trigger {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+    }
+
+    .theme-choice__option {
+      width: 2.75rem;
+      height: 2.5rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .day-grid__ticks {
+      display: grid;
+      grid-template-columns: repeat(60, var(--cell));
+      gap: var(--cell-gap);
+      margin-inline-start: calc(2ch + var(--s-2));
+      color: var(--text-faint);
+      font-size: var(--fs-xs);
+    }
+
+    .day-grid__tick {
+      grid-column: span 15;
+    }
+
+    .day-grid__label {
+      position: static;
+      line-height: var(--cell);
+    }
+
+    .day-grid__cells {
+      flex: none;
+      grid-template-columns: repeat(60, var(--cell));
+    }
+
+    .cell {
+      border-radius: 3px;
+    }
+
+    /* On a wide screen a claimed minute glows faintly; on a phone the fill is enough. */
+    .cell[data-status="claimed"]:not([data-active]) {
+      box-shadow: inset 0 0 0 1px var(--cell-claimed-edge), var(--claimed-glow);
+    }
+  }
+}
+
+@keyframes preview-drawing {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes sample-in {
+  from {
+    opacity: 0;
+    scale: 0.985;
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/*
+ * A different day cross-fades in the day's place (React's <ViewTransition>, named
+ * day-content); the rest of the page, the navigator included, changes without a fade.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(day-content) {
+  animation-duration: 240ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

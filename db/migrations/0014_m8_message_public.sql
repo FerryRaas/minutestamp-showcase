@@ -1,0 +1,1 @@
+ALTER TABLE "claims" ADD COLUMN "message_public" boolean DEFAULT false NOT NULL;

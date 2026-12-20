@@ -1,0 +1,376 @@
+/* MinuteStamp — design tokens. Dark, and from M2c.6 light.
+   The site is neutral first: greys for nine tenths of every page, the amber accent
+   kept for a claimed minute and the one primary action. The dark look is written here on
+   :root; the light one, at the end of this file, redefines only the site's colours.
+   Certificates read only their own --cert-* tokens, so neither look can redraw one. */
+:root {
+  color-scheme: dark;
+
+  /* surface */
+  --bg:          #09090B;
+  --surface:     #111114;
+  --surface-2:   #18181C;
+  --line:        #232329;
+  --line-strong: #303038;
+
+  /* text */
+  --text:        #EDEDF0;
+  --text-dim:    #A0A0AB;
+  --text-faint:  #80808C;
+
+  /* accent */
+  --accent:      #F5B544;
+  --accent-hi:   #FFC766;
+  --accent-ink:  #1A1206;
+  --live:        #4FD1C5;
+  --available:   #4ADE80;
+  --danger:      #E0574B;
+
+  /* amber that is read: text, icons, focus rings. On the light ground it darkens. */
+  --accent-text:    #F5B544;
+  --accent-text-hi: #FFC766;
+
+  /* the grid's cells */
+  --cell-claimed:      #F5B544;
+  --cell-claimed-edge: transparent;
+  --pending-ring:      color-mix(in srgb, #F5B544 80%, transparent);
+  --claimed-glow:      0 0 10px -2px color-mix(in srgb, #F5B544 45%, transparent);
+
+  /* depth: shadows beneath raised things, the edge of a sheet, the sheen along a top edge */
+  --shadow:      color-mix(in srgb, #09090B 88%, transparent);
+  --shadow-edge: color-mix(in srgb, #09090B 40%, transparent);
+  --sheen:       #EDEDF0;
+
+  /* tiers */
+  --diamond:     #B9F2FF;
+  --gold:        #F5B544;
+  --silver:      #C3CBD8;
+
+  /* the pictures the site sends out: its icon and its link previews. A browser tab,
+     a phone's home screen and a chat show them with no look chosen, so they keep the dark
+     one always, in tokens of their own that the light look never redefines. */
+  --share-bg:          #09090B;
+  --share-cell:        #171719;   /* an open minute: the text at 6% over the ground, as on the grid */
+  --share-mark-top:    #303038;
+  --share-mark-bottom: #18181C;
+  --share-mark-edge:   #232329;
+  --share-text:        #EDEDF0;
+  --share-dim:         #A0A0AB;
+  --share-faint:       #80808C;
+  --share-accent:      #F5B544;
+
+  /* certificate themes: --cert-<occasion>-<role>, read by lib/certificate/themes.
+     The classic certificate keeps the site's colours as they were through M2b, in tokens of
+     its own, so restyling the site can never redraw a certificate already issued. */
+  --cert-classic-bg:            #080B12;
+  --cert-classic-ink:           #E8EDF5;
+  --cert-classic-dim:           #8A97A9;
+  --cert-classic-accent:        #E0A93B;
+  --cert-classic-faint:         #26303F;
+  --cert-classic-grid:          #26303F;
+
+  --cert-valentines-day-bg:     #1C0810;
+  --cert-valentines-day-ink:    #F6E6EA;
+  --cert-valentines-day-dim:    #C9A9B1;
+  --cert-valentines-day-accent: #E4A0AF;
+  --cert-valentines-day-faint:  #5C2A38;
+  --cert-valentines-day-grid:   #4A2230;
+
+  --cert-birth-bg:              #F6F1E6;
+  --cert-birth-ink:             #1F2B3D;
+  --cert-birth-dim:             #5E6A7C;
+  --cert-birth-accent:          #4D76A3;
+  --cert-birth-faint:           #C9D5E2;
+  --cert-birth-grid:            #D6DEE8;
+
+  --cert-journey-bg:            #0A1A2C;
+  --cert-journey-ink:           #EFE7D4;
+  --cert-journey-dim:           #A99F8B;
+  --cert-journey-accent:        #C68C4F;
+  --cert-journey-faint:         #2A3D54;
+  --cert-journey-grid:          #22344A;
+
+  --cert-ramadan-bg:            #15133A;
+  --cert-ramadan-ink:           #F1EAD8;
+  --cert-ramadan-dim:           #AEA8C8;
+  --cert-ramadan-accent:        #D9B45F;
+  --cert-ramadan-faint:         #302D63;
+  --cert-ramadan-grid:          #28255A;
+
+  --cert-eid-al-fitr-bg:        #062620;
+  --cert-eid-al-fitr-ink:       #F3EAD3;
+  --cert-eid-al-fitr-dim:       #B7AE96;
+  --cert-eid-al-fitr-accent:    #D6B25E;
+  --cert-eid-al-fitr-faint:     #1D4A3F;
+  --cert-eid-al-fitr-grid:      #174036;
+
+  --cert-eid-al-adha-bg:        #F3ECDD;
+  --cert-eid-al-adha-ink:       #2E2A22;
+  --cert-eid-al-adha-dim:       #6E6555;
+  --cert-eid-al-adha-accent:    #9C6B2E;
+  --cert-eid-al-adha-faint:     #DCCFB6;
+  --cert-eid-al-adha-grid:      #E3D8C3;
+
+  --cert-new-years-day-bg:      #F7F0E6;
+  --cert-new-years-day-ink:     #2A2233;
+  --cert-new-years-day-dim:     #675C6B;
+  --cert-new-years-day-accent:  #A9531F;
+  --cert-new-years-day-faint:   #EBD9C7;
+  --cert-new-years-day-grid:    #E8DACA;
+
+  --cert-new-years-eve-bg:      #170E21;
+  --cert-new-years-eve-ink:     #F2EAF4;
+  --cert-new-years-eve-dim:     #B2A6BC;
+  --cert-new-years-eve-accent:  #D9B86C;
+  --cert-new-years-eve-faint:   #3B2C4B;
+  --cert-new-years-eve-grid:    #2F2240;
+
+  --cert-christmas-eve-bg:      #0E1B25;
+  --cert-christmas-eve-ink:     #EEF2F4;
+  --cert-christmas-eve-dim:     #9DAEB9;
+  --cert-christmas-eve-accent:  #C9D8E0;
+  --cert-christmas-eve-faint:   #2A3C48;
+  --cert-christmas-eve-grid:    #22333E;
+
+  --cert-christmas-bg:          #F6F0E3;
+  --cert-christmas-ink:         #1D3A2B;
+  --cert-christmas-dim:         #56665A;
+  --cert-christmas-accent:      #A3342A;
+  --cert-christmas-faint:       #E4D6C1;
+  --cert-christmas-grid:        #E9DFCE;
+
+  --cert-halloween-bg:          #130E0B;
+  --cert-halloween-ink:         #F3E6D2;
+  --cert-halloween-dim:         #A99A8B;
+  --cert-halloween-accent:      #E07B2F;
+  --cert-halloween-faint:       #3B2B1F;
+  --cert-halloween-grid:        #2D211A;
+
+  --cert-leap-day-bg:           #EFF3E7;
+  --cert-leap-day-ink:          #1F2D22;
+  --cert-leap-day-dim:          #56655A;
+  --cert-leap-day-accent:       #3D7638;
+  --cert-leap-day-faint:        #D5E0C9;
+  --cert-leap-day-grid:         #D8E2CC;
+
+  --cert-international-womens-day-bg:     #24143A;
+  --cert-international-womens-day-ink:    #F5EFF7;
+  --cert-international-womens-day-dim:    #BBAFC8;
+  --cert-international-womens-day-accent: #E9C84E;
+  --cert-international-womens-day-faint:  #3F2D57;
+  --cert-international-womens-day-grid:   #34254B;
+
+  --cert-saint-patricks-day-bg:     #F5F2E8;
+  --cert-saint-patricks-day-ink:    #102B1E;
+  --cert-saint-patricks-day-dim:    #56645B;
+  --cert-saint-patricks-day-accent: #16734A;
+  --cert-saint-patricks-day-faint:  #DCE2D2;
+  --cert-saint-patricks-day-grid:   #D9E0CF;
+
+  --cert-nowruz-bg:             #F8F1EE;
+  --cert-nowruz-ink:            #3A2430;
+  --cert-nowruz-dim:            #71606A;
+  --cert-nowruz-accent:         #A8405F;
+  --cert-nowruz-faint:          #ECD9DD;
+  --cert-nowruz-grid:           #E8D8DB;
+
+  --cert-earth-day-bg:          #EDF3F6;
+  --cert-earth-day-ink:         #15293A;
+  --cert-earth-day-dim:         #526474;
+  --cert-earth-day-accent:      #2A6989;
+  --cert-earth-day-faint:       #D2E0E8;
+  --cert-earth-day-grid:        #D3E0E8;
+
+  --cert-international-workers-day-bg:     #F1EEE7;
+  --cert-international-workers-day-ink:    #24282E;
+  --cert-international-workers-day-dim:    #60646B;
+  --cert-international-workers-day-accent: #3E5E88;
+  --cert-international-workers-day-faint:  #DDD8CD;
+  --cert-international-workers-day-grid:   #DFDAD0;
+
+  --cert-birthday-bg:           #0F2B33;
+  --cert-birthday-ink:          #F4EDE0;
+  --cert-birthday-dim:          #A9B7B6;
+  --cert-birthday-accent:       #F0B454;
+  --cert-birthday-faint:        #28474F;
+  --cert-birthday-grid:         #1F3B43;
+
+  --cert-first-meeting-bg:      #F3F0F6;
+  --cert-first-meeting-ink:     #24203A;
+  --cert-first-meeting-dim:     #605B72;
+  --cert-first-meeting-accent:  #6A4E9E;
+  --cert-first-meeting-faint:   #DEDAE8;
+  --cert-first-meeting-grid:    #DDD8E7;
+
+  --cert-engagement-bg:         #1D1917;
+  --cert-engagement-ink:        #F2EBE1;
+  --cert-engagement-dim:        #B0A69A;
+  --cert-engagement-accent:     #D9B98A;
+  --cert-engagement-faint:      #3A332D;
+  --cert-engagement-grid:       #2E2824;
+
+  --cert-wedding-bg:            #FAF8F3;
+  --cert-wedding-ink:           #2A2A2E;
+  --cert-wedding-dim:           #67666C;
+  --cert-wedding-accent:        #8C6B2F;
+  --cert-wedding-faint:         #E9E4D8;
+  --cert-wedding-grid:          #EAE5DA;
+
+  --cert-anniversary-bg:        #2A1519;
+  --cert-anniversary-ink:       #F6EAE6;
+  --cert-anniversary-dim:       #C3ADA9;
+  --cert-anniversary-accent:    #E2B57E;
+  --cert-anniversary-faint:     #4A2A30;
+  --cert-anniversary-grid:      #42252B;
+
+  --cert-graduation-bg:         #F2F2EE;
+  --cert-graduation-ink:        #1A2238;
+  --cert-graduation-dim:        #5C6275;
+  --cert-graduation-accent:     #2C4A86;
+  --cert-graduation-faint:      #DADDE3;
+  --cert-graduation-grid:       #DDDFE3;
+
+  --cert-new-home-bg:           #F2E9DC;
+  --cert-new-home-ink:          #2F251F;
+  --cert-new-home-dim:          #6B5E55;
+  --cert-new-home-accent:       #994A2B;
+  --cert-new-home-faint:        #E3D5C3;
+  --cert-new-home-grid:         #E2D5C4;
+
+  /* Thanksgiving, each in its country (batch 5, 2026-10-12, the owner's choice): the
+     United States a harvest table, amber on cream, light so that it is never taken for
+     Halloween's orange on dark; Canada wheat's gold on a deep wine. */
+  --cert-thanksgiving-us-bg:     #F6ECD9;
+  --cert-thanksgiving-us-ink:    #3B2414;
+  --cert-thanksgiving-us-dim:    #6E5642;
+  --cert-thanksgiving-us-accent: #94561A;
+  --cert-thanksgiving-us-faint:  #E7D8BF;
+  --cert-thanksgiving-us-grid:   #EADFC9;
+
+  --cert-thanksgiving-canada-bg:     #1A0F11;
+  --cert-thanksgiving-canada-ink:    #F3E7DF;
+  --cert-thanksgiving-canada-dim:    #B39D96;
+  --cert-thanksgiving-canada-accent: #D9A646;
+  --cert-thanksgiving-canada-faint:  #3B2427;
+  --cert-thanksgiving-canada-grid:   #2C1B1E;
+
+  /* Every national day wears this one, and stripes its band with its flag's colours from
+     the generated design/flag-colours.css. */
+  --cert-national-bg:           #14181E;
+  --cert-national-ink:          #F0ECE3;
+  --cert-national-dim:          #A5A69F;
+  --cert-national-accent:       #C9B080;
+  --cert-national-faint:        #2C333C;
+  --cert-national-grid:         #232A32;
+
+  /* The equinoxes and solstices share one palette: an instrument's brass on graphite. */
+  --cert-seasons-bg:            #16191D;
+  --cert-seasons-ink:           #ECE8DF;
+  --cert-seasons-dim:           #A4A39D;
+  --cert-seasons-accent:        #D0A85A;
+  --cert-seasons-faint:         #343A42;
+  --cert-seasons-grid:          #2A2F36;
+
+  /* type */
+  /* --font-geist and --font-geist-mono are the self-hosted faces from next/font. Arabic is
+     set in IBM Plex Sans Arabic beside Geist, declared in app/globals.css. Plex
+     comes first and holds only the Arabic letters, so every other character passes on to
+     Geist, digits included. After Geist would be too late: Geist's fallback, drawn from
+     the system's Arial, has Arabic letters of its own. */
+  --font-ui:     "IBM Plex Sans Arabic", var(--font-geist, "Geist"), system-ui, sans-serif;
+  --font-mono:   "IBM Plex Sans Arabic", var(--font-geist-mono, "Geist Mono"), ui-monospace, monospace;
+  --font-serif:  "EB Garamond", Georgia, serif;   /* certificate only */
+
+  --fs-xs: 0.75rem;  --fs-sm: 0.875rem; --fs-md: 1rem;
+  --fs-lg: 1.25rem;  --fs-xl: 1.75rem;  --fs-2xl: 2.5rem; --fs-3xl: 4rem;
+
+  /* spacing, 4px base */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px;
+  --s-6: 24px; --s-8: 32px; --s-12: 48px; --s-16: 64px;
+
+  --radius:     8px;
+  --radius-lg:  12px;
+
+  /* grid cells */
+  --cell:        14px;   /* desktop */
+  --cell-touch:  24px;   /* minimum touch target, mobile */
+  --cell-gap:    2px;
+
+  --glow-gold:    0 0 12px rgba(245,181,68,0.45);
+  --glow-diamond: 0 0 16px rgba(185,242,255,0.50);
+  --glow-live:    0 0 10px rgba(79,209,197,0.55);
+
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur:      220ms;
+}
+
+/*
+ * The light look: Mist, a pale cool grey, never white. It applies when the device
+ * prefers light and the visitor has not chosen Dark, or when the visitor chose Light
+ * (`data-theme` on <html>, set before the first paint). The two blocks below are the
+ * same palette; design/tokens.test.ts holds them equal, and every text colour to 4.5:1.
+ */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg:          #EEF0F3;
+  --surface:     #F6F7F9;
+  --surface-2:   #FBFBFC;
+  --line:        #DFE2E7;
+  --line-strong: #CDD1D8;
+  --text:        #15171C;
+  --text-dim:    #4F545E;
+  --text-faint:  #676C77;
+  --accent:      #F2AE3C;
+  --accent-hi:   #F7BD57;
+  --live:        #0B7A70;
+  --available:   #1C7A3F;
+  --danger:      #B4352A;
+  --accent-text:    #8C5A00;
+  --accent-text-hi: #7A4E00;
+  --cell-claimed:      #E8A032;
+  --cell-claimed-edge: color-mix(in srgb, #8C5A00 35%, transparent);
+  --pending-ring:      #B87A12;
+  --claimed-glow:      0 0 0 0 transparent; /* nothing, but still a shadow, so it can join a list */
+  --glow-gold:         none;
+  --shadow:      color-mix(in srgb, #1E2A3A 16%, transparent);
+  --shadow-edge: color-mix(in srgb, #1E2A3A 12%, transparent);
+  --sheen:       #FFFFFF;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --bg:          #EEF0F3;
+    --surface:     #F6F7F9;
+    --surface-2:   #FBFBFC;
+    --line:        #DFE2E7;
+    --line-strong: #CDD1D8;
+    --text:        #15171C;
+    --text-dim:    #4F545E;
+    --text-faint:  #676C77;
+    --accent:      #F2AE3C;
+    --accent-hi:   #F7BD57;
+    --live:        #0B7A70;
+    --available:   #1C7A3F;
+    --danger:      #B4352A;
+    --accent-text:    #8C5A00;
+    --accent-text-hi: #7A4E00;
+    --cell-claimed:      #E8A032;
+    --cell-claimed-edge: color-mix(in srgb, #8C5A00 35%, transparent);
+    --pending-ring:      #B87A12;
+    --claimed-glow:      0 0 0 0 transparent; /* nothing, but still a shadow, so it can join a list */
+    --glow-gold:         none;
+    --shadow:      color-mix(in srgb, #1E2A3A 16%, transparent);
+    --shadow-edge: color-mix(in srgb, #1E2A3A 12%, transparent);
+    --sheen:       #FFFFFF;
+  }
+}
+
+/* Times must never reflow. */
+.tabular, time, .minute-label { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
