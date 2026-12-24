@@ -1,3 +1,4 @@
+import { attachDatabasePool } from "@vercel/functions";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 
 import { createPool } from "@/db/pool";
@@ -12,7 +13,11 @@ export function database(): NodePgDatabase {
     if (!url) {
       throw new Error("DATABASE_URL is not set. Add it to .env.local.");
     }
-    holder.minutestampDatabase = drizzle(createPool(url));
+    const pool = createPool(url);
+    // Vercel freezes an idle server, and its open connections die with it. This keeps the
+    // server awake until they have closed on their own; anywhere else it does nothing.
+    attachDatabasePool(pool);
+    holder.minutestampDatabase = drizzle(pool);
   }
   return holder.minutestampDatabase;
 }

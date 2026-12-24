@@ -10,6 +10,7 @@ function stubSource(overrides: Partial<ClaimsSource> = {}): ClaimsSource {
     heldMinutes: async () => [],
     claimedCount: async () => 0,
     claimedCounts: async () => new Map(),
+    heldAmong: async () => [],
     heldClaim: async () => null,
     entryByRegistryNumber: async () => null,
     recentEntries: async () => [],

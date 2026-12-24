@@ -167,6 +167,9 @@ export function createFakeClaimsSource(): ClaimsSource {
     async heldClaim(date, minuteIndex) {
       return dayOf(date).claims.get(minuteIndex) ?? null;
     },
+    async heldAmong(minutes) {
+      return minutes.filter(({ date, minuteIndex }) => dayOf(date).claims.has(minuteIndex));
+    },
     async entryByRegistryNumber(registryNumber) {
       const match = FAKE_REGISTRY_NUMBER.exec(registryNumber);
       if (match === null) return null;

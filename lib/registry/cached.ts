@@ -5,7 +5,8 @@ import type { CalendarDate } from "@/lib/pricing/types";
 import { createDatabaseClaimsSource } from "@/lib/registry/database-source";
 import { createFakeClaimsSource } from "@/lib/registry/fake-source";
 import { readDay, readMonth } from "@/lib/registry/read";
-import { claimsSourceKind, type ClaimRecord, type ClaimsSource, type HeldEntry, type RecentEntry } from "@/lib/registry/source";
+import { retryingReads } from "@/lib/registry/retry";
+import { claimsSourceKind, type ClaimRecord, type ClaimsSource, type HeldEntry, type MinuteOfDate, type RecentEntry } from "@/lib/registry/source";
 import { dayTag, entryTag, monthTag, recentTag } from "@/lib/registry/tags";
 import type { DayView, MonthDay } from "@/lib/registry/types";
 
@@ -23,7 +24,7 @@ function claimsSource(): ClaimsSource {
     fakeSource ??= createFakeClaimsSource();
     return fakeSource;
   }
-  return createDatabaseClaimsSource(database());
+  return retryingReads(createDatabaseClaimsSource(database()));
 }
 
 export async function getDay(date: CalendarDate): Promise<DayView> {
@@ -66,4 +67,16 @@ export async function getHeldClaim(date: CalendarDate, minuteIndex: number): Pro
   cacheLife("hours");
   cacheTag(dayTag(date));
   return claimsSource().heldClaim(date, minuteIndex);
+}
+
+/**
+ * Which of these minutes are held, in one read under every one of their days' tags. The
+ * moments ask about all of theirs at once: one read each opened a connection each, up to the
+ * whole pool, whenever the home page met an empty cache.
+ */
+export async function getHeldAmong(minutes: readonly MinuteOfDate[]): Promise<readonly MinuteOfDate[]> {
+  "use cache: remote";
+  cacheLife("hours");
+  cacheTag(...new Set(minutes.map((minute) => dayTag(minute.date))));
+  return claimsSource().heldAmong(minutes);
 }

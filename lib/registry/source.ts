@@ -10,6 +10,12 @@ export type HeldMinute = {
   readonly status: HeldStatus;
 };
 
+/** One minute of one date. */
+export type MinuteOfDate = {
+  readonly date: CalendarDate;
+  readonly minuteIndex: number;
+};
+
 export type ClaimRecord = {
   readonly status: HeldStatus;
   readonly registryNumber: string;
@@ -79,6 +85,8 @@ export interface ClaimsSource {
   /** Day counts within an inclusive date range. Dates with no claims may be absent. */
   claimedCounts(from: CalendarDate, to: CalendarDate): Promise<ReadonlyMap<CalendarDate, number>>;
   heldClaim(date: CalendarDate, minuteIndex: number): Promise<ClaimRecord | null>;
+  /** Which of these minutes are held. One read, however many are asked about. */
+  heldAmong(minutes: readonly MinuteOfDate[]): Promise<readonly MinuteOfDate[]>;
   /** The latest active entries, newest first. Pending and released claims are never listed. */
   recentEntries(limit: number): Promise<readonly RecentEntry[]>;
 }

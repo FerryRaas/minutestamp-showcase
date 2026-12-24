@@ -103,6 +103,21 @@ describe("the database claims source", () => {
     expect(names.get(23)).toBeNull();
   });
 
+  // The moments (lib/moments/available.ts): many minutes, asked about in one query.
+  it("says which of many minutes are held, in one read, and nothing for none", async () => {
+    const asked = [
+      { date: "2027-03-14", minuteIndex: 0 },
+      { date: "2027-03-14", minuteIndex: 581 },
+      { date: "2027-03-14", minuteIndex: 900 },
+      { date: "2027-03-15", minuteIndex: 0 },
+      { date: "2027-03-15", minuteIndex: 581 },
+      { date: "2027-03-16", minuteIndex: 581 },
+    ];
+    const held = (await source.heldAmong(asked)).map((minute) => `${minute.date} ${minute.minuteIndex}`).sort();
+    expect(held).toEqual(["2027-03-14 0", "2027-03-14 581", "2027-03-15 581"]);
+    expect(await source.heldAmong([])).toEqual([]);
+  });
+
   it("returns the held claim on a minute, and nothing for a free or refunded one", async () => {
     const claim = await source.heldClaim("2027-03-14", 581);
     expect(claim).toMatchObject({

@@ -1,4 +1,4 @@
-import { and, asc, between, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, between, desc, eq, inArray, or, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 
 import { claims, dayStats } from "@/db/schema";
@@ -105,6 +105,20 @@ export function createDatabaseClaimsSource<T extends PgQueryResultHKT>(
         .limit(1);
 
       return row === undefined ? null : toRecord(row);
+    },
+
+    async heldAmong(minutes) {
+      // `or()` of nothing is no condition at all, which would list the whole registry.
+      if (minutes.length === 0) return [];
+      return db
+        .select({ date: claims.claimDate, minuteIndex: claims.minuteIndex })
+        .from(claims)
+        .where(
+          and(
+            or(...minutes.map(({ date, minuteIndex }) => and(eq(claims.claimDate, date), eq(claims.minuteIndex, minuteIndex)))),
+            inArray(claims.status, HELD_STATUSES),
+          ),
+        );
     },
 
     async recentEntries(limit) {
